@@ -1,0 +1,10 @@
+development:
+  adapter: async
+
+test:
+  adapter: test
+
+# 本番では通知にも既存の PostgreSQL を使い、専用のサーバーを増やさない。
+production:
+  adapter: postgresql
+  channel_prefix: yukemuri_stay_production

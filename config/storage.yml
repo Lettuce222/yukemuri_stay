@@ -1,0 +1,8 @@
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>
+
+# 本番では Render の永続ディスクをこの保存先にマウントする。
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>

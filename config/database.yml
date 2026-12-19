@@ -1,0 +1,19 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: yukemuri_stay_development
+
+test:
+  <<: *default
+  database: yukemuri_stay_test
+
+# Render では DATABASE_URL の接続情報が優先される。
+production:
+  <<: *default
+  database: yukemuri_stay_production
+  username: yukemuri_stay
+  password: <%= ENV["YUKEMURI_STAY_DATABASE_PASSWORD"] %>
