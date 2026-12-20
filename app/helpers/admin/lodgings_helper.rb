@@ -8,6 +8,10 @@ module Admin::LodgingsHelper
     福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県
   ].freeze
 
+  def prefecture_options
+    PREFECTURES
+  end
+
   def lodging_type_options
     Lodging.lodging_types.keys.map { |type| [ lodging_type_label(type), type ] }
   end

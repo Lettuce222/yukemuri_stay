@@ -20,7 +20,7 @@
 
 @layer components {
   .admin-shell {
-    @apply min-h-dvh bg-admin-canvas text-admin-text md:grid md:grid-cols-[13rem_minmax(0,1fr)];
+    @apply min-h-dvh bg-admin-canvas text-admin-text lg:grid lg:grid-cols-[13rem_minmax(0,1fr)];
   }
 
   .admin-shell :focus-visible {
@@ -81,7 +81,7 @@
   }
 
   .admin-shell:has(.lodging-workspace) {
-    @apply grid h-dvh grid-rows-[minmax(0,1fr)] max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[auto_minmax(0,1fr)];
+    @apply grid h-dvh grid-rows-[minmax(0,1fr)] max-lg:grid-cols-[minmax(0,1fr)] max-lg:grid-rows-[auto_minmax(0,1fr)];
   }
 
   .lodging-workspace {
@@ -135,7 +135,7 @@
   }
 
   .lodging-filter {
-    @apply flex min-h-11 items-center gap-1.5 border-b-2 border-transparent text-sm text-admin-muted;
+    @apply flex min-h-11 items-center border-b-2 border-transparent text-sm text-admin-muted;
   }
 
   .lodging-filter[aria-current] {

@@ -10,17 +10,10 @@
     <% end %>
   </div>
   <p class="px-3 pb-1 text-xs tracking-wider">管理メニュー</p>
-  <% [
-    ["宿一覧", admin_lodgings_path, "M3 19V5M21 19v-5a4 4 0 0 0-4-4h-6v6M3 16h18M9 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0"],
-    ["予約一覧", admin_reservations_path, "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"],
-    ["ユーザー", admin_users_path, "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0"]
-  ].each do |label, path, icon| %>
-    <% active = current_page?(path) || (path == admin_lodgings_path && controller_name == "lodgings") %>
-    <%= link_to path, aria: { current: active ? "page" : nil }, class: "admin-nav-link" do %>
-      <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="<%= icon %>" />
-      </svg>
-      <%= label %>
-    <% end %>
+  <%= link_to admin_lodgings_path, aria: { current: "page" }, class: "admin-nav-link" do %>
+    <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 19V5M21 19v-5a4 4 0 0 0-4-4h-6v6M3 16h18M9 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/>
+    </svg>
+    宿一覧
   <% end %>
 </nav>

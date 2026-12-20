@@ -3,8 +3,6 @@ Rails.application.routes.draw do
   if Rails.env.local?
     namespace :admin do
       resources :lodgings
-      get :reservations, to: "sections#reservations"
-      get :users, to: "sections#users"
     end
   end
 

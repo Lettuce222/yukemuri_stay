@@ -5,15 +5,15 @@ class Lodging < ApplicationRecord
 
   IMAGE_TYPES = %w[image/jpeg image/png image/webp].freeze
 
-  scope :matching, ->(keyword) {
-    if keyword.present?
-      pattern = "%#{sanitize_sql_like(keyword)}%"
-      where("name ILIKE :pattern OR prefecture ILIKE :pattern", pattern: pattern)
-    end
-  }
-
   validates :name, :prefecture, :address, :phone_number, :description, presence: true
   validate :image_format, if: -> { image.attached? }
+
+  def self.filtered_by(name: nil, prefecture: nil)
+    lodgings = prefecture.present? ? where(prefecture:) : all
+    return lodgings if name.blank?
+
+    lodgings.where("name ILIKE ?", "%#{sanitize_sql_like(name)}%")
+  end
 
   private
     def image_format

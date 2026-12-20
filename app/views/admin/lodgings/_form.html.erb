@@ -25,7 +25,7 @@
     </div>
     <div>
       <%= form.label :prefecture %>
-      <%= form.select :prefecture, Admin::LodgingsHelper::PREFECTURES, { prompt: "選択してください" }, required: true, class: "admin-field" %>
+      <%= form.select :prefecture, prefecture_options, { prompt: "選択してください" }, required: true, class: "admin-field" %>
     </div>
   </div>
   <div>

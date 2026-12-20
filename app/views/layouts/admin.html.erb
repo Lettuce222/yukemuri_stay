@@ -1,7 +1,7 @@
 <% content_for :content do %>
   <div class="admin-shell" data-controller="admin-menu"
        data-action="turbo:before-cache@document->admin-menu#close resize@window->admin-menu#resize">
-    <header class="flex items-center gap-2 border-b border-admin-line bg-admin-surface px-2 py-1.5 md:hidden">
+    <header class="flex items-center gap-2 border-b border-admin-line bg-admin-surface px-2 py-1.5 lg:hidden">
       <button type="button" aria-label="管理メニューを開く" aria-haspopup="dialog" aria-controls="admin-menu"
               data-admin-menu-target="trigger" data-action="admin-menu#open" class="admin-icon-button">
         <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -11,7 +11,7 @@
       <%= render "admin/shared/brand" %>
     </header>
 
-    <aside class="hidden bg-admin-nav text-admin-nav-text md:block">
+    <aside class="hidden bg-admin-nav text-admin-nav-text lg:block">
       <%= render "admin/shared/navigation", mobile: false %>
     </aside>
 

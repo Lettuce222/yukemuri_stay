@@ -8,10 +8,12 @@
     <p role="status" class="mb-5 rounded-lg bg-admin-tint p-4 text-admin-accent"><%= notice %></p>
   <% end %>
 
-  <div class="mb-4 flex flex-col gap-2 @2xl:flex-row-reverse @2xl:items-center @2xl:justify-between">
-    <%= form_with url: false, method: :get, role: "search", class: "flex items-center rounded-lg border border-admin-line bg-admin-surface @2xl:w-64" do |form| %>
+  <div class="mb-4 flex flex-col gap-2 @3xl:flex-row-reverse @3xl:items-center @3xl:justify-between">
+    <%= form_with url: false, method: :get, html: { role: "search" }, class: "flex min-w-0 items-center rounded-lg border border-admin-line bg-admin-surface @3xl:w-96" do |form| %>
       <%= form.hidden_field :status, value: @filters[:status] if @filters[:status] %>
-      <%= form.search_field :q, value: @filters[:q], placeholder: "宿名・都道府県で検索", aria: { label: "宿名・都道府県で検索" }, class: "min-w-0 flex-1 px-3 py-2 md:text-sm" %>
+      <%= form.search_field :name, value: @filters[:name], placeholder: "宿名で検索", aria: { label: "宿名で検索" }, class: "min-w-0 flex-1 px-3 py-2 md:text-sm" %>
+      <%= form.select :prefecture, prefecture_options, { include_blank: "全都道府県", selected: @filters[:prefecture] },
+            aria: { label: "都道府県で絞り込み" }, class: "min-h-11 border-l border-admin-line px-1 md:text-sm" %>
       <%= form.button type: "submit", name: nil, aria: { label: "検索" }, class: "admin-icon-button text-admin-muted" do %>
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
@@ -19,15 +21,15 @@
       <% end %>
     <% end %>
     <nav aria-label="表示状態で絞り込み" class="flex flex-wrap gap-x-4">
-      <% [["すべて", nil, @counts.values.sum], ["表示中", "visible", @counts.fetch(true, 0)], ["非表示", "hidden", @counts.fetch(false, 0)]].each do |label, status, count| %>
-        <%= link_to "?#{@filters.merge(status: status).compact.to_query}", class: "lodging-filter", aria: { current: @filters[:status] == status ? "page" : nil } do %>
-          <%= label %><span class="rounded-md bg-admin-surface px-1.5 py-0.5 text-xs tabular-nums"><%= count %></span>
-        <% end %>
+      <% [["すべて", nil], ["表示中", "visible"], ["非表示", "hidden"]].each do |label, status| %>
+        <%= link_to label, "?#{@filters.merge(status: status).compact.to_query}", class: "lodging-filter",
+              aria: { current: @filters[:status] == status ? "page" : nil } %>
       <% end %>
     </nav>
   </div>
 
-  <% if @lodgings.load.empty? %>
+  <% results = lodgings.load %>
+  <% if results.empty? %>
     <div class="rounded-xl border border-dashed border-admin-line px-4 py-12 text-center">
       <% if @filters.empty? %>
         <p>登録された宿はありません。</p>
@@ -42,7 +44,7 @@
         <span>宿名</span><span>都道府県</span><span>宿タイプ</span><span>電話番号</span><span>表示設定</span>
       </div>
       <ul class="divide-y divide-admin-line">
-        <%= render partial: "row", collection: @lodgings, as: :lodging %>
+        <%= render partial: "row", collection: results, as: :lodging %>
       </ul>
     </div>
   <% end %>
