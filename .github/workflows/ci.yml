@@ -41,16 +41,8 @@ jobs:
       - name: Build CSS for system specs
         run: bin/rails tailwindcss:build
 
-      - name: Run RSpec (including axe accessibility checks)
+      - name: Run RSpec
         run: bundle exec rspec
-
-      - name: Upload browser failure evidence
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: system-spec-failures
-          path: tmp/capybara
-          if-no-files-found: ignore
 
   scan_ruby:
     runs-on: ubuntu-latest

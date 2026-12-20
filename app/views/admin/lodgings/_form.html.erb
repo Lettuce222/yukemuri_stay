@@ -6,13 +6,11 @@
 
 <%= form_with model: [:admin, lodging], url: polymorphic_path([:admin, lodging], @filters), class: "space-y-4" do |form| %>
   <% if lodging.errors.any? %>
-    <div role="alert" class="rounded-lg bg-admin-danger/10 p-4 text-sm text-admin-danger">
-      <ul>
-        <% lodging.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
+    <ul role="alert" class="rounded-lg bg-admin-danger/10 p-4 text-sm text-admin-danger">
+      <% lodging.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
   <% end %>
 
   <div>

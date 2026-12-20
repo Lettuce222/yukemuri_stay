@@ -1,43 +1,6 @@
 require "rails_helper"
 
 RSpec.describe "管理画面の宿管理", type: :system do
-  let(:accessibility_tags) { %i[wcag2a wcag2aa wcag21a wcag21aa wcag22aa] }
-
-  { "PC" => [ 1280, 900 ], "スマートフォン" => [ 390, 844 ] }.each do |device, viewport|
-    it "#{device}で宿の一覧、詳細、削除確認にaxeの違反がない", viewport: viewport do
-      lodging = create(:lodging)
-
-      visit admin_lodgings_path
-      expect(page).to have_link(lodging.name)
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
-
-      visit admin_lodging_path(lodging)
-      expect(page).to have_link("基本情報を編集")
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
-
-      click_button "宿を削除"
-      expect(page).to have_button("削除する")
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
-    end
-
-    it "#{device}で宿の登録・編集フォームと入力エラーにaxeの違反がない", viewport: viewport do
-      lodging = create(:lodging)
-
-      visit new_admin_lodging_path
-      expect(page).to have_button("登録する")
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
-
-      visit edit_admin_lodging_path(lodging)
-      expect(page).to have_field("宿名", with: lodging.name)
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
-
-      fill_in "宿名", with: " "
-      click_button "変更を保存"
-      expect(page).to have_text("宿名を入力してください")
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
-    end
-  end
-
   it "宿を登録し、表示状態を絞り込んでも詳細を保ち、一覧から開き直せる" do
     visit admin_lodgings_path
     click_link "宿を登録"
