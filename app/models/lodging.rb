@@ -1,4 +1,5 @@
 class Lodging < ApplicationRecord
+  has_many :room_types, dependent: :destroy
   has_one_attached :image
 
   enum :lodging_type, { ryokan: :ryokan, minshuku: :minshuku, hotel: :hotel }, validate: true
