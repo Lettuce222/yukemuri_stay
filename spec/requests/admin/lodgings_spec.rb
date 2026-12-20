@@ -41,6 +41,16 @@ RSpec.describe "管理画面の宿管理", type: :request do
     expect(response.body).not_to include('id="lodging_list"', lodging.name)
   end
 
+  it "詳細を開いたまま表示状態を切り替えると、選択中の宿が対象外でも一覧だけを返す" do
+    selected = create(:lodging, name: "選択中の宿", visible: true)
+    hidden = create(:lodging, name: "非表示の宿")
+
+    get admin_lodging_path(selected, status: "hidden"), headers: { "Turbo-Frame" => "lodging_list" }
+
+    expect(response.body).to include('id="lodging_list"', hidden.name)
+    expect(response.body).not_to include('id="lodging_panel"', selected.name)
+  end
+
   it "宿を切り替えるときは詳細パネルだけを返す" do
     lodging = create(:lodging)
     other = create(:lodging, name: "山の宿")

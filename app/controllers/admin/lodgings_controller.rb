@@ -48,12 +48,13 @@ class Admin::LodgingsController < Admin::BaseController
     end
 
     def set_lodgings
-      return if turbo_frame_request? && !notice
+      return if turbo_frame_request_id == "lodging_panel" && !notice
 
       matches = Lodging.matching(@filters[:q])
       @counts = matches.group(:visible).count
       matches = matches.where(visible: @filters[:status] == "visible") if @filters[:status]
       @lodgings = matches.with_attached_image.order(id: :desc)
+      render partial: "list_frame" if request.get? && turbo_frame_request_id == "lodging_list"
     end
 
     def set_lodging

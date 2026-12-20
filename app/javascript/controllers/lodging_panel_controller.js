@@ -12,6 +12,17 @@ export default class extends Controller {
     content.parentElement.scrollTop = 0
   }
 
+  syncFilters() {
+    // パネルの入力やスクロール位置を保ち、次の遷移先にだけ一覧の条件を反映する。
+    const panel = this.contentTarget
+    for (const link of panel.querySelectorAll("a[href]")) link.search = location.search
+    for (const form of panel.querySelectorAll("form")) {
+      const url = new URL(form.action)
+      url.search = location.search
+      form.action = url.href
+    }
+  }
+
   async beforeRender(event) {
     if (event.detail.newFrame.querySelector("[data-row-id]")) return
 
