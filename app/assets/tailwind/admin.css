@@ -80,6 +80,12 @@
     @apply mt-1 block w-full rounded-lg border border-admin-line bg-admin-surface p-3;
   }
 
+  label:has(+ .admin-field:required)::after,
+  .field_with_errors:has(+ .field_with_errors .admin-field:required) label::after {
+    content: "必須" / "";
+    @apply ml-2 inline-block rounded bg-admin-danger/10 px-1.5 py-0.5 align-middle text-xs font-bold text-admin-danger;
+  }
+
   .admin-shell:has(.lodging-workspace) {
     @apply grid h-dvh grid-rows-[minmax(0,1fr)] max-lg:grid-cols-[minmax(0,1fr)] max-lg:grid-rows-[auto_minmax(0,1fr)];
   }

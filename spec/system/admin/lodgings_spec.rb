@@ -27,4 +27,21 @@ RSpec.describe "管理画面の宿管理", type: :system do
     click_link "山の宿"
     expect(page).to have_text("山を望む部屋があります。")
   end
+
+  it "宿の画像は削除を取り消すことができ、変更を保存したときだけ削除される" do
+    lodging = create(:lodging, image: fixture_file_upload("lodging.png", "image/png"))
+    visit edit_admin_lodging_path(lodging)
+
+    click_button "画像を削除"
+    expect(page).to have_no_css("img[alt='宿の画像']")
+    expect(lodging.reload.image).to be_attached
+
+    click_button "削除を取り消す"
+    expect(page).to have_css("img[alt='宿の画像']")
+    click_button "画像を削除"
+    click_button "変更を保存"
+
+    expect(page).to have_text("宿を更新しました。")
+    expect(lodging.reload.image).not_to be_attached
+  end
 end

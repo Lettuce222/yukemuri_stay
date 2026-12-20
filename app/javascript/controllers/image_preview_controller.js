@@ -1,35 +1,50 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["preview", "remove"]
+  static targets = ["preview", "input", "remove", "notice", "button"]
 
   connect() {
     this.original = this.previewTarget.getAttribute("src")
+    this.render()
   }
 
-  show({ target }) {
+  show() {
     this.releasePreview()
-    const file = target.files[0]
-    if (file && target.accept.split(",").includes(file.type)) {
+    const file = this.inputTarget.files[0]
+    if (file && this.inputTarget.accept.split(",").includes(file.type)) {
       this.previewUrl = URL.createObjectURL(file)
     }
-
-    const url = this.previewUrl || this.original
-    this.previewTarget.hidden = !url
-    if (url) this.previewTarget.src = url
-    if (this.hasRemoveTarget) {
-      this.removeTarget.checked = false
-      this.removeTarget.disabled = !!file
-    }
+    this.removeTarget.value = "0"
+    this.render()
   }
 
-  // Turboが履歴に保存する前に、一時URLを元の画像に戻す。
-  restore({ target }) {
-    if (!this.previewUrl || !target.contains(this.element)) return
-    this.previewTarget.hidden = !this.original
-    if (this.original) this.previewTarget.src = this.original
+  clear() {
+    if (this.inputTarget.files.length) {
+      this.inputTarget.value = ""
+      this.releasePreview()
+    } else {
+      this.removeTarget.value = this.removeTarget.value === "1" ? "0" : "1"
+    }
+    this.render()
+  }
+
+  render() {
+    const removing = this.removeTarget.value === "1"
+    const url = this.previewUrl || this.original
+    this.previewTarget.hidden = removing || !url
+    if (url) this.previewTarget.src = url
     else this.previewTarget.removeAttribute("src")
-    if (this.hasRemoveTarget) this.removeTarget.disabled = false
+
+    this.noticeTarget.hidden = !removing
+    const selected = this.inputTarget.files.length > 0
+    this.buttonTarget.hidden = !this.original && !selected
+    this.buttonTarget.textContent = removing ? "削除を取り消す" : "画像を削除"
+    if (selected) this.buttonTarget.textContent = "選択を解除"
+  }
+
+  // Turboの履歴に一時URLを残さない。
+  restore({ target }) {
+    if (this.previewUrl && target.contains(this.element)) this.clear()
   }
 
   disconnect() {
