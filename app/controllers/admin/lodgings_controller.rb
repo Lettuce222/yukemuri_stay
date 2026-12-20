@@ -63,7 +63,9 @@ class Admin::LodgingsController < Admin::BaseController
 
     def lodging_params
       attributes = params.expect(lodging: %i[name lodging_type prefecture address phone_number description visible image remove_image])
-      attributes[:image] = nil if attributes.delete(:remove_image) == "1" && attributes[:image].blank?
+      remove_image = attributes.delete(:remove_image) == "1"
+      attributes[:image] = nil if remove_image && attributes[:image].blank?
+
       attributes
     end
 end
