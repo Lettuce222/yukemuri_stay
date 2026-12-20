@@ -41,11 +41,11 @@ class Admin::LodgingsController < Admin::BaseController
 
   private
     def set_filters
+      name = params[:name]
+      prefecture = params[:prefecture]
       @filters = {}
-      %i[name prefecture].each do |key|
-        value = params[key]
-        @filters[key] = value.strip if value.is_a?(String) && value.present?
-      end
+      @filters[:name] = name.strip if name.is_a?(String) && name.present?
+      @filters[:prefecture] = prefecture if prefecture.is_a?(String) && prefecture.present?
       @filters[:status] = params[:status] if %w[visible hidden].include?(params[:status])
     end
 
