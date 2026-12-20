@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_113944) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_141635) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,6 +55,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_113944) do
     t.index ["prefecture", "lodging_type"], name: "index_lodgings_on_prefecture_and_lodging_type"
   end
 
+  create_table "room_types", force: :cascade do |t|
+    t.bigint "lodging_id", null: false
+    t.string "name", null: false
+    t.integer "capacity", null: false
+    t.integer "base_price", null: false, comment: "大人1人・1泊あたりの税抜金額（円）"
+    t.text "description"
+    t.integer "display_order", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lodging_id", "display_order"], name: "index_room_types_on_lodging_id_and_display_order", unique: true
+    t.index ["lodging_id", "name"], name: "index_room_types_on_lodging_id_and_name", unique: true
+    t.check_constraint "base_price > 0"
+    t.check_constraint "capacity > 0"
+    t.check_constraint "display_order > 0"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "room_types", "lodgings"
 end
