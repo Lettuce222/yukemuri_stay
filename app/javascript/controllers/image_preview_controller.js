@@ -23,6 +23,15 @@ export default class extends Controller {
     }
   }
 
+  // Turboが履歴に保存する前に、一時URLを元の画像に戻す。
+  restore({ target }) {
+    if (!this.previewUrl || !target.contains(this.element)) return
+    this.previewTarget.hidden = !this.original
+    if (this.original) this.previewTarget.src = this.original
+    else this.previewTarget.removeAttribute("src")
+    if (this.hasRemoveTarget) this.removeTarget.disabled = false
+  }
+
   disconnect() {
     this.releasePreview()
   }

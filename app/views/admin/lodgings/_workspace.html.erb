@@ -1,8 +1,24 @@
-<div class="md:grid md:h-dvh md:grid-cols-[minmax(0,1fr)_48%] xl:grid-cols-[minmax(0,1fr)_44%]">
-  <div class="hidden md:block md:overflow-y-auto">
-    <%= render "list" %>
-  </div>
-  <section class="lodging-panel min-w-0 scroll-pb-20 bg-admin-surface px-4 py-5 wrap-anywhere md:overflow-y-auto md:border-l md:border-admin-line lg:p-7" aria-label="宿の詳細">
-    <%= yield %>
-  </section>
+<div class="lodging-workspace" data-controller="lodging-panel" data-open="<%= @lodging.present? %>">
+  <% unless turbo_frame_request? %>
+    <div id="lodging_list" class="lodging-list h-full overflow-y-auto">
+      <%= render "list" %>
+    </div>
+  <% end %>
+
+  <%= turbo_frame_tag "lodging_panel", class: "lodging-panel scroll-pb-20 bg-admin-surface wrap-anywhere md:border-l md:border-admin-line",
+        data: { turbo_action: "advance", action: "turbo:before-frame-render->lodging-panel#beforeRender" } do %>
+    <% if @lodging %>
+      <% panel_content = yield %>
+      <section aria-label="宿の詳細" class="px-4 py-5 lg:p-7" data-lodging-panel-target="content"
+               data-row-id="<%= dom_id(@lodging) %>" data-title="<%= content_for(:title) %>">
+        <% if notice %>
+          <%= turbo_stream.update "lodging_list", partial: "admin/lodgings/list" if turbo_frame_request? %>
+          <p role="status" class="mb-4 rounded-lg bg-admin-tint p-3 text-sm text-admin-accent"><%= notice %></p>
+        <% end %>
+        <%= panel_content %>
+      </section>
+    <% else %>
+      <span hidden data-lodging-panel-target="content" data-title="<%= content_for(:title) %>"></span>
+    <% end %>
+  <% end %>
 </div>

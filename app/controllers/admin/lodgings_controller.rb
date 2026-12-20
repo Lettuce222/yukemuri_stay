@@ -16,7 +16,7 @@ class Admin::LodgingsController < Admin::BaseController
   def create
     @lodging = Lodging.new(lodging_params)
     if @lodging.save
-      redirect_to admin_lodgings_path(@filters), notice: "宿を登録しました。", status: :see_other
+      redirect_to admin_lodging_path(@lodging, @filters), notice: "宿を登録しました。", status: :see_other
     else
       set_lodgings
       render :new, status: :unprocessable_content
@@ -28,7 +28,7 @@ class Admin::LodgingsController < Admin::BaseController
 
   def update
     if @lodging.update(lodging_params)
-      redirect_to admin_lodgings_path(@filters), notice: "宿を更新しました。", status: :see_other
+      redirect_to admin_lodging_path(@lodging, @filters), notice: "宿を更新しました。", status: :see_other
     else
       set_lodgings
       render :edit, status: :unprocessable_content
@@ -48,6 +48,8 @@ class Admin::LodgingsController < Admin::BaseController
     end
 
     def set_lodgings
+      return if turbo_frame_request? && !notice
+
       matches = Lodging.matching(@filters[:q])
       @counts = matches.group(:visible).count
       matches = matches.where(visible: @filters[:status] == "visible") if @filters[:status]

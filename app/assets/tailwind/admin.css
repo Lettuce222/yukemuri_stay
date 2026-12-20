@@ -3,7 +3,10 @@
   --color-admin-canvas: #f4f7f7;
   --color-admin-surface: #fff;
   --color-admin-text: #18312f;
-  --color-admin-muted: #566967;
+  --color-admin-muted: #465b59;
+  --color-admin-hidden-row: #e6eaed;
+  --color-admin-hidden-badge: #46545e;
+  --color-admin-on-hidden: #fff;
   --color-admin-line: #d7e1df;
   --color-admin-accent: #086859;
   --color-admin-on-accent: #fff;
@@ -77,6 +80,60 @@
     @apply mt-1 block w-full rounded-lg border border-admin-line bg-admin-surface p-3;
   }
 
+  .admin-shell:has(.lodging-workspace) {
+    @apply grid h-dvh grid-rows-[minmax(0,1fr)] max-md:grid-cols-[minmax(0,1fr)] max-md:grid-rows-[auto_minmax(0,1fr)];
+  }
+
+  .lodging-workspace {
+    @apply relative h-full overflow-clip;
+    --panel-width: 100%;
+    --panel-motion: 320ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .lodging-list {
+    width: 100%;
+  }
+
+  .lodging-panel {
+    @apply absolute inset-y-0 right-0 block overflow-y-auto;
+    width: var(--panel-width);
+    transform: translateX(100%);
+    visibility: hidden;
+  }
+
+  .lodging-workspace[data-open="true"] .lodging-panel {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  @media (width >= 48rem) {
+    .lodging-workspace { --panel-width: 48%; }
+
+    .lodging-workspace[data-open="true"] .lodging-list {
+      width: calc(100% - var(--panel-width));
+    }
+  }
+
+  @media (width >= 80rem) {
+    .lodging-workspace { --panel-width: 44%; }
+  }
+
+  @media (width < 48rem) {
+    .lodging-workspace[data-open="true"] .lodging-list {
+      visibility: hidden;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lodging-panel {
+      transition: transform var(--panel-motion), visibility var(--panel-motion);
+    }
+
+    .lodging-list {
+      transition: width var(--panel-motion), visibility var(--panel-motion);
+    }
+  }
+
   .lodging-filter {
     @apply flex min-h-11 items-center gap-1.5 border-b-2 border-transparent text-sm text-admin-muted;
   }
@@ -87,11 +144,19 @@
 
   .lodging-row {
     @apply grid-cols-[minmax(0,1fr)_auto_0.75rem] items-center gap-2 border-l-4 border-transparent px-3 py-3.5;
-    @apply @2xl:grid-cols-[minmax(0,1fr)_5rem_5rem_8rem_4.5rem_0.75rem];
+    @apply @2xl:grid-cols-[minmax(0,1fr)_5rem_5rem_8rem_5.25rem_0.75rem];
+  }
+
+  .lodging-row[data-visibility="hidden"] {
+    @apply bg-admin-hidden-row;
   }
 
   a.lodging-row:hover, .lodging-row[aria-current] {
     @apply bg-admin-tint;
+  }
+
+  .lodging-row[data-visibility="hidden"]:is(:hover, [aria-current]) {
+    background-color: color-mix(in srgb, var(--color-admin-accent) 8%, var(--color-admin-hidden-row));
   }
 
   .lodging-row[aria-current] {
@@ -100,15 +165,5 @@
 
   .admin-shell .lodging-row:focus-visible {
     @apply -outline-offset-2;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .lodging-panel {
-      animation: open-panel 180ms ease-out;
-    }
-
-    @keyframes open-panel {
-      from { opacity: 0; transform: translateX(0.5rem); }
-    }
   }
 }

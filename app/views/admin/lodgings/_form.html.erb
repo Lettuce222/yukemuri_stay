@@ -40,7 +40,8 @@
     <%= form.label :description %>
     <%= form.text_area :description, rows: 4, required: true, class: "admin-field" %>
   </div>
-  <div data-controller="image-preview">
+  <div data-controller="image-preview"
+       data-action="turbo:before-fetch-response@document->image-preview#restore turbo:before-cache@document->image-preview#restore">
     <%= form.label :image, "画像（1枚・JPEG、PNG、WebP）" %>
     <% existing_image = lodging.image.attached? && lodging.image.blob.persisted? %>
     <%= tag.img src: existing_image ? url_for(lodging.image) : nil, hidden: !existing_image,

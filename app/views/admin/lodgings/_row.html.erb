@@ -1,5 +1,6 @@
 <li>
-  <%= link_to admin_lodging_path(lodging, @filters), aria: { current: @lodging == lodging ? "page" : nil }, class: "lodging-row grid text-sm" do %>
+  <%= link_to admin_lodging_path(lodging, @filters), id: dom_id(lodging), data: { turbo_frame: "lodging_panel", visibility: lodging.visible? ? "visible" : "hidden" },
+        aria: { current: @lodging == lodging ? "page" : nil }, class: "lodging-row grid text-sm" do %>
     <div class="flex min-w-0 items-center gap-3">
       <% if lodging.image.attached? %>
         <%= image_tag lodging.image, alt: "", loading: "lazy", class: "size-12 shrink-0 rounded-lg object-cover @2xl:w-16" %>

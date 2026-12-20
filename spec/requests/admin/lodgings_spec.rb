@@ -30,7 +30,41 @@ RSpec.describe "管理画面の宿管理", type: :request do
     end
   end
 
-  it "新規登録時は宿タイプを日本語で選択でき、登録後は非表示で一覧に載る" do
+  it "一覧に開閉用のフレームを用意し、閉じるときは一覧を再描画しない" do
+    lodging = create(:lodging)
+    get admin_lodgings_path
+
+    expect(response.body).to include('id="lodging_panel"', 'data-turbo-frame="lodging_panel"', lodging.name)
+    get admin_lodgings_path, headers: { "Turbo-Frame" => "lodging_panel" }
+
+    expect(response.body).to include('id="lodging_panel"')
+    expect(response.body).not_to include('id="lodging_list"', lodging.name)
+  end
+
+  it "宿を切り替えるときは詳細パネルだけを返す" do
+    lodging = create(:lodging)
+    other = create(:lodging, name: "山の宿")
+
+    get admin_lodging_path(lodging), headers: { "Turbo-Frame" => "lodging_panel" }
+
+    expect(response.body).to include('id="lodging_panel"', lodging.phone_number)
+    expect(response.body).not_to include(other.name)
+  end
+
+  it "パネルでの保存後は絞り込みを維持し、詳細と一覧を更新する" do
+    lodging = create(:lodging)
+    filters = { q: "群馬", status: "hidden" }
+    headers = { "Turbo-Frame" => "lodging_panel" }
+
+    patch admin_lodging_path(lodging, filters), params: { lodging: { visible: "1" } }, headers: headers
+
+    expect(response).to redirect_to(admin_lodging_path(lodging, filters))
+    follow_redirect!(headers: headers)
+    expect(response.body).to include('id="lodging_panel"', lodging.name, "宿を更新しました。")
+    expect(response.body).to include('target="lodging_list"', "条件に合う宿はありません。")
+  end
+
+  it "新規登録時は宿タイプを日本語で選択でき、登録後は非表示の宿の詳細を開く" do
     get new_admin_lodging_path
 
     expect(response).to have_http_status(:ok)
@@ -38,7 +72,7 @@ RSpec.describe "管理画面の宿管理", type: :request do
 
     post admin_lodgings_path, params: { lodging: attributes_for(:lodging, lodging_type: "minshuku") }
 
-    expect(response).to redirect_to(admin_lodgings_path)
+    expect(response).to redirect_to(admin_lodging_path(Lodging.last))
     expect(Lodging.last).to be_minshuku
     follow_redirect!
     expect(response.body).to include("湯けむり荘", "民宿", "非表示")
@@ -60,7 +94,7 @@ RSpec.describe "管理画面の宿管理", type: :request do
 
     patch admin_lodging_path(lodging), params: { lodging: { lodging_type: "hotel", visible: "1" } }
 
-    expect(response).to redirect_to(admin_lodgings_path)
+    expect(response).to redirect_to(admin_lodging_path(lodging))
     follow_redirect!
     expect(response.body).to include("ホテル", "表示中")
   end
