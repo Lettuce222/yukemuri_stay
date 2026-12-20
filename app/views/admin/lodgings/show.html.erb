@@ -1,0 +1,4 @@
+<% content_for :title, "#{@lodging.name} | 湯けむりステイ" %>
+<%= render "workspace" do %>
+  <%= render "detail", lodging: @lodging %>
+<% end %>
