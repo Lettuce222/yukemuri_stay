@@ -1,0 +1,8 @@
+<div class="md:grid md:h-dvh md:grid-cols-[minmax(0,1fr)_48%] xl:grid-cols-[minmax(0,1fr)_44%]">
+  <div class="hidden md:block md:overflow-y-auto">
+    <%= render "list" %>
+  </div>
+  <section class="lodging-panel min-w-0 scroll-pb-20 bg-admin-surface px-4 py-5 wrap-anywhere md:overflow-y-auto md:border-l md:border-admin-line lg:p-7" aria-label="宿の詳細">
+    <%= yield %>
+  </section>
+</div>

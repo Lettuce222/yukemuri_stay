@@ -1,0 +1,29 @@
+ja:
+  lodgings:
+    lodging_types:
+      ryokan: 旅館
+      minshuku: 民宿
+      hotel: ホテル
+  activerecord:
+    attributes:
+      lodging:
+        name: 宿名
+        lodging_type: 宿タイプ
+        prefecture: 都道府県
+        address: 住所
+        phone_number: 電話番号
+        description: 説明文
+        image: 画像
+        visible: 表示設定
+    errors:
+      models:
+        lodging:
+          attributes:
+            lodging_type:
+              inclusion: を選択してください
+            image:
+              unsupported_format: はJPEG、PNG、WebPのいずれかを選択してください
+  errors:
+    format: "%{attribute}%{message}"
+    messages:
+      blank: を入力してください

@@ -1,0 +1,49 @@
+<section class="@container mx-auto max-w-7xl px-4 py-6 lg:p-7" aria-label="宿一覧">
+  <div class="mb-5 flex items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold">宿一覧</h1>
+    <%= link_to "＋ 宿を登録", new_admin_lodging_path(@filters), class: "admin-primary" %>
+  </div>
+
+  <% if notice %>
+    <p role="status" class="mb-5 rounded-lg bg-admin-tint p-4 text-admin-accent"><%= notice %></p>
+  <% end %>
+
+  <div class="mb-4 flex flex-col gap-2 @2xl:flex-row-reverse @2xl:items-center @2xl:justify-between">
+    <%= form_with url: admin_lodgings_path, method: :get, role: "search", class: "flex items-center rounded-lg border border-admin-line bg-admin-surface @2xl:w-64" do |form| %>
+      <%= form.hidden_field :status, value: @filters[:status] if @filters[:status] %>
+      <%= form.search_field :q, value: @filters[:q], placeholder: "宿名・都道府県で検索", aria: { label: "宿名・都道府県で検索" }, class: "min-w-0 flex-1 px-3 py-2 md:text-sm" %>
+      <%= form.button type: "submit", aria: { label: "検索" }, class: "admin-icon-button text-admin-muted" do %>
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+        </svg>
+      <% end %>
+    <% end %>
+    <nav aria-label="表示状態で絞り込み" class="flex flex-wrap gap-x-4">
+      <% [["すべて", nil, @counts.values.sum], ["表示中", "visible", @counts.fetch(true, 0)], ["非表示", "hidden", @counts.fetch(false, 0)]].each do |label, status, count| %>
+        <%= link_to admin_lodgings_path(q: @filters[:q], status: status), class: "lodging-filter", aria: { current: @filters[:status] == status ? "page" : nil } do %>
+          <%= label %><span class="rounded-md bg-admin-surface px-1.5 py-0.5 text-xs tabular-nums"><%= count %></span>
+        <% end %>
+      <% end %>
+    </nav>
+  </div>
+
+  <% if @lodgings.load.empty? %>
+    <div class="rounded-xl border border-dashed border-admin-line px-4 py-12 text-center">
+      <% if @filters.empty? %>
+        <p>登録された宿はありません。</p>
+      <% else %>
+        <p>条件に合う宿はありません。</p>
+        <%= link_to "絞り込みを解除", admin_lodgings_path, class: "mt-3 inline-block text-admin-accent underline" %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="overflow-clip rounded-xl border border-admin-line bg-admin-surface">
+      <div class="lodging-row hidden bg-admin-canvas text-xs text-admin-muted @2xl:grid" aria-hidden="true">
+        <span>宿名</span><span>都道府県</span><span>宿タイプ</span><span>電話番号</span><span>表示設定</span>
+      </div>
+      <ul class="divide-y divide-admin-line">
+        <%= render partial: "row", collection: @lodgings, as: :lodging %>
+      </ul>
+    </div>
+  <% end %>
+</section>

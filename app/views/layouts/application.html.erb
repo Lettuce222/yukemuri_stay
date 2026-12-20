@@ -13,8 +13,10 @@
   </head>
 
   <body>
-    <main>
-      <%= yield %>
-    </main>
+    <% if content_for?(:content) %>
+      <%= yield :content %>
+    <% else %>
+      <main><%= yield %></main>
+    <% end %>
   </body>
 </html>

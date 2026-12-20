@@ -1,0 +1,114 @@
+/* 管理画面の配色。選択色と薄い背景は基準色から生成する。 */
+@theme {
+  --color-admin-canvas: #f4f7f7;
+  --color-admin-surface: #fff;
+  --color-admin-text: #18312f;
+  --color-admin-muted: #566967;
+  --color-admin-line: #d7e1df;
+  --color-admin-accent: #086859;
+  --color-admin-on-accent: #fff;
+  --color-admin-nav: #113e39;
+  --color-admin-nav-text: #f2faf8;
+  --color-admin-danger: #a22233;
+  --color-admin-shade: rgb(12 29 28 / 45%);
+  --color-admin-tint: color-mix(in srgb, var(--color-admin-accent) 10%, var(--color-admin-surface));
+  --color-admin-nav-active: color-mix(in srgb, var(--color-admin-nav-text) 16%, var(--color-admin-nav));
+}
+
+@layer components {
+  .admin-shell {
+    @apply min-h-dvh bg-admin-canvas text-admin-text md:grid md:grid-cols-[13rem_minmax(0,1fr)];
+  }
+
+  .admin-shell :focus-visible {
+    @apply outline-2 outline-offset-2 outline-current;
+  }
+
+  .admin-nav-link {
+    @apply flex min-h-12 items-center gap-3 rounded-lg px-3 font-medium hover:bg-admin-nav-active;
+  }
+
+  .admin-nav-link[aria-current] {
+    @apply bg-admin-nav-active font-bold;
+  }
+
+  .admin-icon-button {
+    @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg;
+  }
+
+  .admin-drawer {
+    @apply fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 max-w-[86vw] overflow-y-auto overscroll-contain bg-admin-nav p-0 text-admin-nav-text;
+    transition: transform 250ms cubic-bezier(.22, 1, .36, 1), display 250ms allow-discrete, overlay 250ms allow-discrete;
+    transform: translateX(-100%);
+  }
+
+  .admin-drawer[open] {
+    transform: translateX(0);
+  }
+
+  .admin-drawer::backdrop {
+    background: var(--color-admin-shade);
+    opacity: 0;
+    transition: opacity 200ms, display 250ms allow-discrete, overlay 250ms allow-discrete;
+  }
+
+  .admin-drawer[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .admin-drawer[open] { transform: translateX(-100%); }
+    .admin-drawer[open]::backdrop { opacity: 0; }
+  }
+
+  html:has(.admin-drawer[open]) {
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-drawer, .admin-drawer::backdrop { transition: none; }
+  }
+
+  .admin-primary {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-admin-accent px-4 py-2 text-sm font-bold text-admin-on-accent;
+  }
+
+  .admin-field {
+    @apply mt-1 block w-full rounded-lg border border-admin-line bg-admin-surface p-3;
+  }
+
+  .lodging-filter {
+    @apply flex min-h-11 items-center gap-1.5 border-b-2 border-transparent text-sm text-admin-muted;
+  }
+
+  .lodging-filter[aria-current] {
+    @apply border-admin-accent font-bold text-admin-accent;
+  }
+
+  .lodging-row {
+    @apply grid-cols-[minmax(0,1fr)_auto_0.75rem] items-center gap-2 border-l-4 border-transparent px-3 py-3.5;
+    @apply @2xl:grid-cols-[minmax(0,1fr)_5rem_5rem_8rem_4.5rem_0.75rem];
+  }
+
+  a.lodging-row:hover, .lodging-row[aria-current] {
+    @apply bg-admin-tint;
+  }
+
+  .lodging-row[aria-current] {
+    @apply border-admin-accent text-admin-accent;
+  }
+
+  .admin-shell .lodging-row:focus-visible {
+    @apply -outline-offset-2;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lodging-panel {
+      animation: open-panel 180ms ease-out;
+    }
+
+    @keyframes open-panel {
+      from { opacity: 0; transform: translateX(0.5rem); }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+<% content_for :title, "#{title} | 湯けむりステイ" %>
+<% return_path = lodging.persisted? ? admin_lodging_path(lodging, @filters) : admin_lodgings_path(@filters) %>
+
+<%= link_to lodging.persisted? ? "← 宿の詳細" : "← 宿一覧", return_path, class: "inline-block py-2 text-sm text-admin-accent" %>
+<h2 class="mt-2 text-xl font-bold"><%= title %></h2>
+<p class="mt-2 mb-5 text-sm text-admin-muted">画像と表示設定以外は必須です。</p>
+
+<%= form_with model: [:admin, lodging], url: polymorphic_path([:admin, lodging], @filters), class: "space-y-4" do |form| %>
+  <% if lodging.errors.any? %>
+    <ul role="alert" class="rounded-lg bg-admin-danger/10 p-4 text-sm text-admin-danger">
+      <% lodging.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, class: "admin-field" %>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+    <div>
+      <%= form.label :lodging_type %>
+      <%= form.select :lodging_type, lodging_type_options, { prompt: "選択してください" }, required: true, class: "admin-field" %>
+    </div>
+    <div>
+      <%= form.label :prefecture %>
+      <%= form.select :prefecture, Admin::LodgingsHelper::PREFECTURES, { prompt: "選択してください" }, required: true, class: "admin-field" %>
+    </div>
+  </div>
+  <div>
+    <%= form.label :address, "住所（市区町村以降）" %>
+    <%= form.text_field :address, required: true, class: "admin-field" %>
+  </div>
+  <div>
+    <%= form.label :phone_number %>
+    <%= form.telephone_field :phone_number, required: true, class: "admin-field" %>
+  </div>
+  <div>
+    <%= form.label :description %>
+    <%= form.text_area :description, rows: 4, required: true, class: "admin-field" %>
+  </div>
+  <div data-controller="image-preview">
+    <%= form.label :image, "画像（1枚・JPEG、PNG、WebP）" %>
+    <% existing_image = lodging.image.attached? && lodging.image.blob.persisted? %>
+    <%= tag.img src: existing_image ? url_for(lodging.image) : nil, hidden: !existing_image,
+          alt: "宿の画像", class: "my-2 max-h-44 rounded-lg", data: { image_preview_target: "preview" } %>
+    <%= form.file_field :image, accept: Lodging::IMAGE_TYPES.join(","),
+          data: { action: "image-preview#show" },
+          class: "admin-field text-sm file:mr-3 file:cursor-pointer file:rounded file:bg-admin-canvas file:p-2" %>
+    <% if existing_image %>
+      <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+        <%= check_box_tag "lodging[remove_image]", "1", false, data: { image_preview_target: "remove" }, class: "size-4 accent-admin-accent" %>
+        現在の画像を削除する
+      </label>
+    <% end %>
+  </div>
+  <%= form.label :visible, class: "flex min-h-11 cursor-pointer items-center gap-3" do %>
+    <%= form.check_box :visible, class: "size-5 accent-admin-accent" %>
+    予約サイトに表示する
+  <% end %>
+  <div class="sticky bottom-0 flex flex-wrap items-center justify-end gap-5 border-t border-admin-line bg-admin-surface py-3">
+    <%= link_to "キャンセル", return_path, class: "py-3 text-sm" %>
+    <%= form.submit submit_label, class: "admin-primary" %>
+  </div>
+<% end %>
