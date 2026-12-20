@@ -31,6 +31,8 @@ group :development do
 end
 
 group :test do
+  gem "axe-core-capybara", require: "axe-capybara"
+  gem "axe-core-rspec", require: "axe-rspec"
   gem "capybara"
   gem "selenium-webdriver"
 end

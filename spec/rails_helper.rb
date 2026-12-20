@@ -17,9 +17,13 @@ RSpec.configure do |config|
   config.include ActiveSupport::Testing::TimeHelpers
   config.include FactoryBot::Syntax::Methods
 
-  config.before(type: :system) do
+  config.before(type: :system) do |example|
     Capybara.enable_aria_label = true
-    driven_by :selenium, using: :headless_chrome, screen_size: [ 1280, 900 ]
+    driven_by :selenium, using: :headless_chrome
+
+    # Chromeの再起動後も、ウィンドウの最小幅に左右されず指定した表示領域で検査する。
+    width, height = example.metadata.fetch(:viewport, [ 1280, 900 ])
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height:, deviceScaleFactor: 1, mobile: false)
   end
 
   # Capybara 3.40 の一括消去を Chrome が拒否するため、ブラウザごと終了する。
