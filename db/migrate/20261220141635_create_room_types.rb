@@ -12,6 +12,9 @@ class CreateRoomTypes < ActiveRecord::Migration[8.1]
 
       t.index [ :lodging_id, :name ], unique: true
       t.index [ :lodging_id, :display_order ], unique: true
+
+      t.check_constraint "capacity > 0"
+      t.check_constraint "base_price > 0"
     end
   end
 end
