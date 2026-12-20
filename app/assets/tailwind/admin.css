@@ -80,8 +80,8 @@
     @apply mt-1 block w-full rounded-lg border border-admin-line bg-admin-surface p-3;
   }
 
-  label:has(+ .admin-field:required)::after,
-  .field_with_errors:has(+ .field_with_errors .admin-field:required) label::after {
+  label:has(+ .admin-field:required:not(select))::after,
+  .field_with_errors:has(+ .field_with_errors .admin-field:required:not(select)) label::after {
     content: "必須" / "";
     @apply ml-2 inline-block rounded bg-admin-danger/10 px-1.5 py-0.5 align-middle text-xs font-bold text-admin-danger;
   }
