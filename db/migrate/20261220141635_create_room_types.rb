@@ -15,6 +15,7 @@ class CreateRoomTypes < ActiveRecord::Migration[8.1]
 
       t.check_constraint "capacity > 0"
       t.check_constraint "base_price > 0"
+      t.check_constraint "display_order > 0"
     end
   end
 end

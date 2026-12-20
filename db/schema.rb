@@ -68,6 +68,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_141635) do
     t.index ["lodging_id", "name"], name: "index_room_types_on_lodging_id_and_name", unique: true
     t.check_constraint "base_price > 0"
     t.check_constraint "capacity > 0"
+    t.check_constraint "display_order > 0"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
