@@ -1,5 +1,6 @@
 class RoomType < ApplicationRecord
   belongs_to :lodging
+  has_many :room_inventories, dependent: :delete_all
   has_one_attached :image
 
   validates :name, presence: true

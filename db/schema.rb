@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_141635) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_135206) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,6 +55,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_141635) do
     t.index ["prefecture", "lodging_type"], name: "index_lodgings_on_prefecture_and_lodging_type"
   end
 
+  create_table "room_inventories", force: :cascade do |t|
+    t.bigint "room_type_id", null: false
+    t.date "stay_date", null: false
+    t.integer "remaining_rooms", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_type_id", "stay_date"], name: "index_room_inventories_on_room_type_id_and_stay_date", unique: true
+    t.check_constraint "remaining_rooms >= 0"
+  end
+
   create_table "room_types", force: :cascade do |t|
     t.bigint "lodging_id", null: false
     t.string "name", null: false
@@ -73,5 +83,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_141635) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "room_inventories", "room_types"
   add_foreign_key "room_types", "lodgings"
 end
