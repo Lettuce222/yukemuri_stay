@@ -1,8 +1,7 @@
 class Admin::LodgingsController < Admin::BaseController
   before_action :set_lodging, only: %i[show edit update destroy]
   before_action :set_filters
-
-  helper_method :lodgings
+  before_action :set_lodgings
 
   def index
   end
@@ -40,6 +39,10 @@ class Admin::LodgingsController < Admin::BaseController
   end
 
   private
+    def set_lodging
+      @lodging = Lodging.find(params.expect(:id))
+    end
+
     def set_filters
       name = params[:name]
       prefecture = params[:prefecture]
@@ -49,20 +52,15 @@ class Admin::LodgingsController < Admin::BaseController
       @filters[:status] = params[:status] if %w[visible hidden].include?(params[:status])
     end
 
-    def lodgings
-      results = Lodging.filtered_by(name: @filters[:name], prefecture: @filters[:prefecture])
-        .with_attached_image.order(id: :desc)
-      return results unless @filters[:status]
-
-      results.where(visible: @filters[:status] == "visible")
-    end
-
-    def set_lodging
-      @lodging = Lodging.find(params[:id])
+    def set_lodgings
+      @lodgings = Lodging.filtered_by(**@filters).with_attached_image.order(id: :desc)
     end
 
     def lodging_params
-      attributes = params.expect(lodging: %i[name lodging_type prefecture address phone_number description visible image remove_image])
+      attributes = params.expect(lodging: %i[
+        name lodging_type prefecture address phone_number description visible image remove_image
+      ])
+
       remove_image = attributes.delete(:remove_image) == "1"
       attributes[:image] = nil if remove_image && attributes[:image].blank?
 

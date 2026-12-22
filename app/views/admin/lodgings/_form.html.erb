@@ -1,19 +1,12 @@
 <% content_for :title, "#{title} | 湯けむりステイ" %>
 <% return_path = lodging.persisted? ? admin_lodging_path(lodging, @filters) : admin_lodgings_path(@filters) %>
+<% form_id = dom_id(lodging, :form) %>
 
 <%= link_to lodging.persisted? ? "← 宿の詳細" : "← 宿一覧", return_path, class: "inline-block py-2 text-sm text-admin-accent" %>
 <h2 class="mt-2 mb-5 text-xl font-bold"><%= title %></h2>
 
-<%= form_with model: [:admin, lodging], url: polymorphic_path([:admin, lodging], @filters), class: "space-y-4" do |form| %>
-  <% if lodging.errors.any? %>
-    <div role="alert" class="rounded-lg bg-admin-danger/10 p-4 text-sm text-admin-danger">
-      <ul>
-        <% lodging.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
+<%= form_with model: [:admin, lodging], url: polymorphic_path([:admin, lodging], @filters), id: form_id, class: "space-y-4" do |form| %>
+  <%= render "admin/shared/form_errors", errors: lodging.errors %>
 
   <div>
     <%= form.label :name %>
@@ -41,31 +34,11 @@
     <%= form.label :description %>
     <%= form.text_area :description, rows: 4, required: true, class: "admin-field" %>
   </div>
-  <div data-controller="image-preview"
-       data-action="turbo:before-fetch-response@document->image-preview#restore turbo:before-cache@document->image-preview#restore">
-    <%= form.label :image, "画像（1枚・JPEG、PNG、WebP）" %>
-    <% original = lodging.image_attachment %>
-    <% removing = original && !lodging.image.attached? %>
-    <%= hidden_field_tag "lodging[remove_image]", removing ? "1" : "0", data: { image_preview_target: "remove" } %>
-    <div class="flex flex-wrap items-center gap-x-3 text-sm">
-      <%= tag.img src: original && url_for(original), hidden: !original || removing,
-            alt: "宿の画像", class: "my-2 max-h-44 rounded-lg", data: { image_preview_target: "preview" } %>
-      <span role="status" data-image-preview-target="notice" class="text-admin-muted" hidden>
-        保存すると画像が削除されます。
-      </span>
-      <button type="button" data-action="image-preview#clear" data-image-preview-target="button"
-              class="min-h-11 cursor-pointer font-medium text-admin-danger underline underline-offset-4" hidden></button>
-    </div>
-    <%= form.file_field :image, accept: Lodging::IMAGE_TYPES.join(","),
-          data: { action: "image-preview#show", image_preview_target: "input" },
-          class: "admin-field text-sm file:mr-3 file:cursor-pointer file:rounded file:bg-admin-canvas file:p-2" %>
-  </div>
+  <%= render "admin/shared/image_field", form: form, alt: "宿の画像" %>
   <%= form.label :visible, class: "flex min-h-11 cursor-pointer items-center gap-3" do %>
     <%= form.check_box :visible, class: "size-5 accent-admin-accent" %>
     予約サイトに表示する
   <% end %>
-  <div class="sticky bottom-0 flex flex-wrap items-center justify-end gap-5 border-t border-admin-line bg-admin-surface py-3">
-    <%= link_to "キャンセル", return_path, class: "py-3 text-sm" %>
-    <%= form.submit submit_label, class: "admin-primary" %>
-  </div>
 <% end %>
+
+<%= render "admin/shared/form_actions", record: lodging, form_id: form_id, return_path: return_path %>

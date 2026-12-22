@@ -4,7 +4,7 @@
     <%= link_to "＋ 登録", new_admin_lodging_path(@filters), aria: { label: "＋ 登録（宿）" }, data: { turbo_frame: "lodging_panel" }, class: "admin-primary" %>
   </div>
 
-  <% if notice && action_name == "index" %>
+  <% if notice && !@lodging %>
     <p role="status" class="mb-5 rounded-lg bg-admin-tint p-4 text-admin-accent"><%= notice %></p>
   <% end %>
 
@@ -28,8 +28,7 @@
     </nav>
   </div>
 
-  <% results = lodgings.load %>
-  <% if results.empty? %>
+  <% if @lodgings.blank? %>
     <div class="rounded-xl border border-dashed border-admin-line px-4 py-12 text-center">
       <% if @filters.empty? %>
         <p>登録された宿はありません。</p>
@@ -44,7 +43,7 @@
         <span>宿名</span><span>都道府県</span><span>宿タイプ</span><span>電話番号</span><span>表示設定</span>
       </div>
       <ul class="divide-y divide-admin-line">
-        <%= render partial: "row", collection: results, as: :lodging %>
+        <%= render partial: "admin/lodgings/row", collection: @lodgings, as: :lodging %>
       </ul>
     </div>
   <% end %>

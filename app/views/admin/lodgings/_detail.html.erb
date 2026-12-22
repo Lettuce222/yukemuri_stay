@@ -1,10 +1,4 @@
-<%= link_to "← 宿一覧", admin_lodgings_path(@filters), class: "inline-block pb-4 text-sm text-admin-accent md:hidden" %>
-<div class="flex items-center gap-3">
-  <h2 class="flex-1 text-xl font-bold"><%= lodging.name %></h2>
-  <%= render "status", lodging: lodging %>
-  <%= link_to "×", admin_lodgings_path(@filters), class: "hidden size-11 place-items-center text-2xl md:grid", aria: { label: "詳細を閉じる" } %>
-</div>
-<h3 class="my-5 border-b border-admin-line pb-3 text-sm font-bold text-admin-accent">基本情報</h3>
+<%= render "header", lodging: lodging %>
 <% if lodging.image.attached? %>
   <%= image_tag lodging.image, alt: lodging.name, class: "mb-4 aspect-2/1 w-full rounded-xl object-cover" %>
 <% end %>
@@ -21,7 +15,7 @@
     </div>
   <% end %>
 </dl>
-<div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-  <%= render "delete", lodging: lodging %>
-  <%= link_to "基本情報を編集", edit_admin_lodging_path(lodging, @filters), class: "admin-primary" %>
+<div class="admin-actions mt-6">
+  <%= render "admin/shared/delete", record: lodging, label: "宿", url: admin_lodging_path(lodging, @filters), turbo_frame: "_top" %>
+  <%= link_to "編集", edit_admin_lodging_path(lodging, @filters), aria: { label: "基本情報を編集" }, class: "admin-primary" %>
 </div>

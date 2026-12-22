@@ -21,9 +21,8 @@ ja:
           attributes:
             lodging_type:
               inclusion: を選択してください
-            image:
-              unsupported_format: はJPEG、PNG、WebPのいずれかを選択してください
   errors:
     format: "%{attribute}%{message}"
     messages:
       blank: を入力してください
+      unsupported_format: はJPEG、PNG、WebPのいずれかを選択してください

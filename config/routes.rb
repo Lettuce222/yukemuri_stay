@@ -2,7 +2,9 @@ Rails.application.routes.draw do
   # 管理者認証を導入するまでは、開発・テスト環境だけで利用する。
   if Rails.env.local?
     namespace :admin do
-      resources :lodgings
+      resources :lodgings do
+        resources :room_types, except: :show, module: :lodgings
+      end
     end
   end
 

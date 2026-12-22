@@ -1,0 +1,12 @@
+<%= link_to "← 宿一覧", admin_lodgings_path(@filters), class: "inline-block pb-4 text-sm text-admin-accent md:hidden" %>
+<div class="flex items-center gap-3">
+  <h2 class="flex-1 text-xl font-bold"><%= lodging.name %></h2>
+  <%= render "admin/lodgings/status", lodging: lodging %>
+  <%= link_to "×", admin_lodgings_path(@filters), class: "hidden size-11 place-items-center text-2xl md:grid", aria: { label: "詳細を閉じる" } %>
+</div>
+<nav aria-label="宿の管理" class="my-5 flex gap-5 border-b border-admin-line">
+  <%= link_to "基本情報", admin_lodging_path(lodging, @filters), class: "lodging-filter",
+        aria: { current: controller_name == "lodgings" ? "page" : nil } %>
+  <%= link_to "部屋タイプ", admin_lodging_room_types_path(lodging, @filters), class: "lodging-filter",
+        aria: { current: controller_name == "room_types" ? "page" : nil } %>
+</nav>
