@@ -1,7 +1,7 @@
 <section class="@container mx-auto max-w-7xl px-4 py-6 lg:p-7" aria-label="宿一覧">
   <div class="mb-5 flex items-center justify-between gap-3">
     <h1 class="text-2xl font-bold">宿一覧</h1>
-    <%= link_to "＋ 宿を登録", new_admin_lodging_path(@filters), data: { turbo_frame: "lodging_panel" }, class: "admin-primary" %>
+    <%= link_to "＋ 登録", new_admin_lodging_path(@filters), aria: { label: "＋ 登録（宿）" }, data: { turbo_frame: "lodging_panel" }, class: "admin-primary" %>
   </div>
 
   <% if notice && action_name == "index" %>
