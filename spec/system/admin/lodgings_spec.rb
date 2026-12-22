@@ -40,7 +40,7 @@ RSpec.describe "管理画面の宿管理", type: :system do
 
   it "宿を登録し、表示状態を絞り込んでも詳細を保ち、一覧から開き直せる" do
     visit admin_lodgings_path
-    click_link "宿を登録"
+    click_link "＋ 登録（宿）", exact_text: "＋ 登録"
 
     within "#lodging_panel" do
       fill_in "宿名", with: "山の宿"
