@@ -1,0 +1,18 @@
+ja:
+  activerecord:
+    attributes:
+      room_type:
+        name: 部屋名
+        capacity: 定員（人）
+        base_price: 基本料金（円・税抜）
+        description: 説明（設備など）
+        display_order: 表示順
+        image: 画像
+    errors:
+      models:
+        room_type:
+          taken: はこの宿ですでに使われています
+          not_a_number: は数値で入力してください
+          not_an_integer: は整数で入力してください
+          greater_than: は1以上で入力してください
+          less_than_or_equal_to: は%{count}以下で入力してください

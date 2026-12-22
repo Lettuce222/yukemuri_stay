@@ -1,0 +1,43 @@
+<% content_for :title, "#{title} | #{@lodging.name} | 湯けむりステイ" %>
+<% return_path = admin_lodging_room_types_path(@lodging, @filters) %>
+<% form_id = dom_target(@lodging, @room_type, :form) %>
+
+<%= link_to "← 部屋タイプ一覧", return_path, class: "inline-block py-2 text-sm text-admin-accent" %>
+<p class="mt-2 text-sm text-admin-muted"><%= @lodging.name %></p>
+<h2 class="mt-1 mb-5 text-xl font-bold"><%= title %></h2>
+
+<%= form_with model: [:admin, @lodging, @room_type], url: polymorphic_path([:admin, @lodging, @room_type], @filters), id: form_id, class: "space-y-4" do |form| %>
+  <%= render "admin/shared/form_errors", errors: @room_type.errors %>
+
+  <div>
+    <%= form.label :name %>
+    <%= form.text_field :name, required: true, class: "admin-field" %>
+  </div>
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <%= form.label :capacity %>
+      <%= form.number_field :capacity, required: true, min: 1, max: RoomType::MAX_INTEGER, class: "admin-field" %>
+    </div>
+    <div>
+      <%= form.label :display_order %>
+      <%= form.number_field :display_order, required: true, min: 1, max: RoomType::MAX_INTEGER, class: "admin-field" %>
+    </div>
+  </div>
+  <div>
+    <%= form.label :base_price %>
+    <%= form.number_field :base_price, required: true, min: 1, max: RoomType::MAX_INTEGER, aria: { describedby: "price-unit" }, class: "admin-field" %>
+    <p id="price-unit" class="mt-1 text-sm text-admin-muted">大人1人・1泊あたり</p>
+  </div>
+  <div>
+    <%= form.label :description %>
+    <%= form.text_area :description, rows: 4, class: "admin-field" %>
+  </div>
+  <%= render "admin/shared/image_field", form: form, alt: "部屋タイプの画像" %>
+<% end %>
+
+<%= render "admin/shared/form_actions", record: @room_type, form_id: form_id, return_path: return_path do %>
+  <% if @room_type.persisted? %>
+    <%= render "admin/shared/delete", record: @room_type, label: "部屋タイプ",
+          url: admin_lodging_room_type_path(@lodging, @room_type, @filters) %>
+  <% end %>
+<% end %>

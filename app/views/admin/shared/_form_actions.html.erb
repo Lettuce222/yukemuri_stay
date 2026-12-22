@@ -1,0 +1,5 @@
+<div class="admin-actions bottom-0 mt-4 border-t border-admin-line bg-admin-surface py-3 sm:sticky">
+  <%= yield if block_given? %>
+  <%= link_to "キャンセル", return_path, class: "admin-secondary" %>
+  <%= submit_tag record.persisted? ? "保存" : "登録", form: form_id, class: "admin-primary" %>
+</div>

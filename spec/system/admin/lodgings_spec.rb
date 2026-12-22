@@ -24,7 +24,7 @@ RSpec.describe "管理画面の宿管理", type: :system do
       lodging = create(:lodging)
 
       visit new_admin_lodging_path
-      expect(page).to have_button("登録する")
+      expect(page).to have_button("登録")
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
 
       visit edit_admin_lodging_path(lodging)
@@ -32,7 +32,7 @@ RSpec.describe "管理画面の宿管理", type: :system do
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
 
       fill_in "宿名", with: " "
-      click_button "変更を保存"
+      click_button "保存"
       expect(page).to have_text("宿名を入力してください")
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
     end
@@ -49,7 +49,7 @@ RSpec.describe "管理画面の宿管理", type: :system do
       fill_in "住所（市区町村以降）", with: "松本市安曇"
       fill_in "電話番号", with: "0263-00-0000"
       fill_in "説明文", with: "山を望む部屋があります。"
-      click_button "登録する"
+      click_button "登録"
     end
 
     expect(page).to have_text("宿を登録しました。")
@@ -71,12 +71,17 @@ RSpec.describe "管理画面の宿管理", type: :system do
 
     click_button "画像を削除"
     expect(page).to have_no_css("img[alt='宿の画像']")
+    fill_in "宿名", with: " "
+    click_button "保存"
+    expect(page).to have_text("宿名を入力してください")
+    expect(page).to have_text("保存すると画像が削除されます。")
     expect(lodging.reload.image).to be_attached
 
     click_button "削除を取り消す"
     expect(page).to have_css("img[alt='宿の画像']")
+    fill_in "宿名", with: lodging.name
     click_button "画像を削除"
-    click_button "変更を保存"
+    click_button "保存"
 
     expect(page).to have_text("宿を更新しました。")
     expect(lodging.reload.image).not_to be_attached

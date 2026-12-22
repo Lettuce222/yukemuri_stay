@@ -1,0 +1,9 @@
+<span class="relative grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-admin-canvas text-admin-muted @2xl:w-16">
+  <% if image.attached? %>
+    <%= image_tag image, alt: "", loading: "lazy", class: "absolute inset-0 size-full object-cover" %>
+  <% else %>
+    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" role="img" aria-label="画像なし">
+      <rect x="3" y="4" width="18" height="16" rx="2" /><path d="m3 17 6-6 5 5 3-3 4 4" /><circle cx="15" cy="9" r="1"/>
+    </svg>
+  <% end %>
+</span>

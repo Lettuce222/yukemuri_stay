@@ -1,0 +1,19 @@
+<% keep_image = form.object.errors.any? && !form.object.errors.include?(:image) %>
+<div id="<%= dom_target(form.id, :image_picker) %>" data-controller="image-preview" <%= "data-turbo-permanent" if keep_image %>>
+  <%= form.label :image, "画像（1枚・JPEG、PNG、WebP）" %>
+  <% original = form.object.image_attachment %>
+  <% removing = original && !form.object.image.attached? %>
+  <%= hidden_field_tag form.field_name(:remove_image), removing ? "1" : "0", data: { image_preview_target: "remove" } %>
+  <div class="flex flex-wrap items-center gap-x-3 text-sm">
+    <%= tag.img src: original && url_for(original), hidden: !original || removing,
+          alt: alt, class: "my-2 max-h-44 rounded-lg", data: { image_preview_target: "preview" } %>
+    <span role="status" data-image-preview-target="notice" class="text-admin-muted" hidden>
+      保存すると画像が削除されます。
+    </span>
+    <button type="button" data-action="image-preview#clear" data-image-preview-target="button"
+            class="min-h-11 cursor-pointer font-medium text-admin-danger underline underline-offset-4" hidden></button>
+  </div>
+  <%= form.file_field :image, accept: HasImage::IMAGE_TYPES.join(","),
+        data: { action: "image-preview#show", image_preview_target: "input" },
+        class: "admin-field text-sm file:mr-3 file:cursor-pointer file:rounded file:bg-admin-canvas file:p-2" %>
+</div>

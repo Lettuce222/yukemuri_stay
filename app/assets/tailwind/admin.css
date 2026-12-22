@@ -72,8 +72,35 @@
     .admin-drawer, .admin-drawer::backdrop { transition: none; }
   }
 
+  .admin-primary, .admin-secondary, .admin-danger, .admin-danger-outline {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg p-2 text-sm font-bold whitespace-nowrap;
+    min-width: clamp(5.5rem, 27cqi, 7.25rem);
+  }
+
   .admin-primary {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg bg-admin-accent px-4 py-2 text-sm font-bold text-admin-on-accent;
+    @apply bg-admin-accent text-admin-on-accent;
+  }
+
+  .admin-secondary {
+    @apply border border-admin-muted bg-admin-surface text-admin-muted;
+  }
+
+  .admin-danger-outline {
+    @apply border border-admin-danger bg-admin-surface text-admin-danger;
+    min-width: 4.875rem;
+  }
+
+  .admin-danger {
+    @apply bg-admin-danger text-admin-on-accent;
+  }
+
+  .admin-actions {
+    @apply flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end sm:gap-3;
+    container-type: inline-size;
+  }
+
+  .admin-actions :is(.admin-primary, .admin-secondary, .admin-danger-outline, .admin-danger) {
+    @apply max-sm:w-full;
   }
 
   .admin-field {

@@ -1,0 +1,18 @@
+<% content_for :title, "部屋タイプ | #{@lodging.name} | 湯けむりステイ" %>
+<%= render "admin/lodgings/workspace" do %>
+  <%= render "admin/lodgings/header", lodging: @lodging %>
+  <div class="mb-4 flex items-center justify-between gap-2">
+    <h3 class="font-bold whitespace-nowrap">部屋タイプ一覧<span class="@max-[18rem]:sr-only">（<%= @room_types.length %>件）</span></h3>
+    <%= link_to "＋ 登録", new_admin_lodging_room_type_path(@lodging, @filters),
+          aria: { label: "＋ 登録（部屋タイプ）" }, class: "admin-primary" %>
+  </div>
+  <% if @room_types.empty? %>
+    <p class="rounded-xl border border-dashed border-admin-line px-4 py-12 text-center text-sm text-admin-muted">
+      登録された部屋タイプはありません。
+    </p>
+  <% else %>
+    <ol class="divide-y divide-admin-line rounded-xl border border-admin-line">
+      <%= render partial: "room_type", collection: @room_types %>
+    </ol>
+  <% end %>
+<% end %>
