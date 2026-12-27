@@ -3,6 +3,7 @@ source "https://rubygems.org"
 ruby file: ".ruby-version"
 
 gem "bootsnap", require: false
+gem "devise"
 gem "image_processing"
 gem "importmap-rails"
 gem "pg"
