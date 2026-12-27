@@ -20,7 +20,11 @@
 
 @layer components {
   .admin-shell {
-    @apply min-h-dvh bg-admin-canvas text-admin-text lg:grid lg:grid-cols-[13rem_minmax(0,1fr)];
+    @apply flex min-h-dvh flex-col bg-admin-canvas text-admin-text lg:grid lg:grid-cols-[13rem_minmax(0,1fr)];
+  }
+
+  html:has(.admin-shell footer) {
+    @apply scroll-pb-20;
   }
 
   .admin-shell :focus-visible {
@@ -113,60 +117,6 @@
     @apply ml-2 inline-block rounded bg-admin-danger/10 px-1.5 py-0.5 align-middle text-xs font-bold text-admin-danger;
   }
 
-  .admin-shell:has(.lodging-workspace) {
-    @apply grid h-dvh grid-rows-[minmax(0,1fr)] max-lg:grid-cols-[minmax(0,1fr)] max-lg:grid-rows-[auto_minmax(0,1fr)];
-  }
-
-  .lodging-workspace {
-    @apply relative h-full overflow-clip;
-    --panel-width: 100%;
-    --panel-motion: 320ms cubic-bezier(.22, 1, .36, 1);
-  }
-
-  .lodging-list {
-    width: 100%;
-  }
-
-  .lodging-panel {
-    @apply absolute inset-y-0 right-0 block overflow-y-auto;
-    width: var(--panel-width);
-    transform: translateX(100%);
-    visibility: hidden;
-  }
-
-  .lodging-workspace[data-open="true"] .lodging-panel {
-    transform: translateX(0);
-    visibility: visible;
-  }
-
-  @media (width >= 48rem) {
-    .lodging-workspace { --panel-width: 48%; }
-
-    .lodging-workspace[data-open="true"] .lodging-list {
-      width: calc(100% - var(--panel-width));
-    }
-  }
-
-  @media (width >= 80rem) {
-    .lodging-workspace { --panel-width: 44%; }
-  }
-
-  @media (width < 48rem) {
-    .lodging-workspace[data-open="true"] .lodging-list {
-      visibility: hidden;
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .lodging-panel {
-      transition: transform var(--panel-motion), visibility var(--panel-motion);
-    }
-
-    .lodging-list {
-      transition: width var(--panel-motion), visibility var(--panel-motion);
-    }
-  }
-
   .lodging-filter {
     @apply flex min-h-11 items-center border-b-2 border-transparent text-sm text-admin-muted;
   }
@@ -176,24 +126,20 @@
   }
 
   .lodging-row {
-    @apply grid-cols-[minmax(0,1fr)_auto_0.75rem] items-center gap-2 border-l-4 border-transparent px-3 py-3.5;
+    @apply grid-cols-[minmax(0,1fr)_auto_0.75rem] items-center gap-2 px-3 py-3.5;
     @apply @2xl:grid-cols-[minmax(0,1fr)_5rem_5rem_8rem_5.25rem_0.75rem];
   }
 
-  .lodging-row[data-visibility="hidden"] {
+  .lodging-row-hidden {
     @apply bg-admin-hidden-row;
   }
 
-  a.lodging-row:hover, .lodging-row[aria-current] {
+  a.lodging-row:hover {
     @apply bg-admin-tint;
   }
 
-  .lodging-row[data-visibility="hidden"]:is(:hover, [aria-current]) {
+  a.lodging-row-hidden:hover {
     background-color: color-mix(in srgb, var(--color-admin-accent) 8%, var(--color-admin-hidden-row));
-  }
-
-  .lodging-row[aria-current] {
-    @apply border-admin-accent text-admin-accent;
   }
 
   .admin-shell .lodging-row:focus-visible {

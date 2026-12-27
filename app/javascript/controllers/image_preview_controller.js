@@ -4,7 +4,7 @@ export default class extends Controller {
   static targets = ["preview", "input", "remove", "notice", "button"]
 
   connect() {
-    // 一覧の絞り込みでもTurboの履歴が更新される。選択中のファイルは保持し、履歴からの復元時にプレビューを作り直す。
+    // Turboの履歴から復元したときに、選択中のファイルからプレビューを作り直す。
     this.previewTarget.dataset.original ??= this.previewTarget.getAttribute("src") || ""
     this.original = this.previewTarget.dataset.original
     if (this.inputTarget.files.length) this.show()

@@ -13,7 +13,7 @@ class Admin::Lodgings::RoomTypesController < Admin::Lodgings::BaseController
   def create
     @room_type = @lodging.room_types.build(room_type_params)
     if @room_type.save
-      redirect_to admin_lodging_room_types_path(@lodging, @filters), notice: "部屋タイプを登録しました。", status: :see_other
+      redirect_to admin_lodging_room_types_path(@lodging), notice: "部屋タイプを登録しました。", status: :see_other
     else
       render :new, status: :unprocessable_content
     end
@@ -24,7 +24,7 @@ class Admin::Lodgings::RoomTypesController < Admin::Lodgings::BaseController
 
   def update
     if @room_type.update(room_type_params)
-      redirect_to admin_lodging_room_types_path(@lodging, @filters), notice: "部屋タイプを更新しました。", status: :see_other
+      redirect_to admin_lodging_room_types_path(@lodging), notice: "部屋タイプを更新しました。", status: :see_other
     else
       render :edit, status: :unprocessable_content
     end
@@ -32,7 +32,7 @@ class Admin::Lodgings::RoomTypesController < Admin::Lodgings::BaseController
 
   def destroy
     @room_type.destroy!
-    redirect_to admin_lodging_room_types_path(@lodging, @filters), notice: "部屋タイプを削除しました。", status: :see_other
+    redirect_to admin_lodging_room_types_path(@lodging), notice: "部屋タイプを削除しました。", status: :see_other
   end
 
   private

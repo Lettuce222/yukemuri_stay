@@ -1,6 +1,6 @@
 <li>
-  <%= link_to admin_lodging_path(lodging, @filters), id: dom_id(lodging), data: { turbo_frame: "lodging_panel", visibility: lodging.visible? ? "visible" : "hidden" },
-        aria: { current: @lodging == lodging ? "page" : nil }, class: "lodging-row grid text-sm" do %>
+  <%= link_to admin_lodging_path(lodging),
+        class: class_names("lodging-row grid text-sm", "lodging-row-hidden": !lodging.visible?) do %>
     <div class="flex min-w-0 items-center gap-3">
       <%= render "admin/shared/thumbnail", image: lodging.image %>
       <div class="min-w-0 wrap-anywhere">
