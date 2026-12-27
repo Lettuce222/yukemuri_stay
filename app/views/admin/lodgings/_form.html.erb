@@ -1,18 +1,18 @@
 <% content_for :title, "#{title} | 湯けむりステイ" %>
-<% return_path = lodging.persisted? ? admin_lodging_path(lodging, @filters) : admin_lodgings_path(@filters) %>
+<% return_path = lodging.persisted? ? admin_lodging_path(lodging) : admin_lodgings_path %>
 <% form_id = dom_id(lodging, :form) %>
 
 <%= link_to lodging.persisted? ? "← 宿の詳細" : "← 宿一覧", return_path, class: "inline-block py-2 text-sm text-admin-accent" %>
-<h2 class="mt-2 mb-5 text-xl font-bold"><%= title %></h2>
+<h1 class="mt-2 mb-5 text-2xl font-bold"><%= title %></h1>
 
-<%= form_with model: [:admin, lodging], url: polymorphic_path([:admin, lodging], @filters), id: form_id, class: "space-y-4" do |form| %>
+<%= form_with model: [:admin, lodging], id: form_id, class: "space-y-4" do |form| %>
   <%= render "admin/shared/form_errors", errors: lodging.errors %>
 
   <div>
     <%= form.label :name %>
     <%= form.text_field :name, required: true, class: "admin-field" %>
   </div>
-  <div class="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+  <div class="grid gap-4 sm:grid-cols-2">
     <div>
       <%= form.label :lodging_type %>
       <%= form.select :lodging_type, lodging_type_options, { prompt: "選択してください" }, required: true, class: "admin-field" %>

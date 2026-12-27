@@ -70,6 +70,7 @@ RSpec.describe "管理画面の画像入力", type: :system do
     expect(find_field("画像").value).to be_empty
     expect(page).to have_no_css("img[alt='部屋タイプの画像']")
     attach_file "画像", image
+    click_link "宿一覧", exact: true
     click_link other.name
     click_link "部屋タイプ"
     click_link "＋ 登録（部屋タイプ）"

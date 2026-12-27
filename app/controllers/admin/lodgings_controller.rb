@@ -1,9 +1,9 @@
 class Admin::LodgingsController < Admin::BaseController
   before_action :set_lodging, only: %i[show edit update destroy]
-  before_action :set_filters
-  before_action :set_lodgings
 
   def index
+    set_filters
+    @lodgings = Lodging.filtered_by(**@filters).with_attached_image.order(id: :desc)
   end
 
   def show
@@ -16,7 +16,7 @@ class Admin::LodgingsController < Admin::BaseController
   def create
     @lodging = Lodging.new(lodging_params)
     if @lodging.save
-      redirect_to admin_lodging_path(@lodging, @filters), notice: "宿を登録しました。", status: :see_other
+      redirect_to admin_lodging_path(@lodging), notice: "宿を登録しました。", status: :see_other
     else
       render :new, status: :unprocessable_content
     end
@@ -27,7 +27,7 @@ class Admin::LodgingsController < Admin::BaseController
 
   def update
     if @lodging.update(lodging_params)
-      redirect_to admin_lodging_path(@lodging, @filters), notice: "宿を更新しました。", status: :see_other
+      redirect_to admin_lodging_path(@lodging), notice: "宿を更新しました。", status: :see_other
     else
       render :edit, status: :unprocessable_content
     end
@@ -35,7 +35,7 @@ class Admin::LodgingsController < Admin::BaseController
 
   def destroy
     @lodging.destroy!
-    redirect_to admin_lodgings_path(@filters), notice: "宿を削除しました。", status: :see_other
+    redirect_to admin_lodgings_path, notice: "宿を削除しました。", status: :see_other
   end
 
   private
@@ -50,10 +50,6 @@ class Admin::LodgingsController < Admin::BaseController
       @filters[:name] = name.strip if name.is_a?(String) && name.present?
       @filters[:prefecture] = prefecture if prefecture.is_a?(String) && prefecture.present?
       @filters[:status] = params[:status] if %w[visible hidden].include?(params[:status])
-    end
-
-    def set_lodgings
-      @lodgings = Lodging.filtered_by(**@filters).with_attached_image.order(id: :desc)
     end
 
     def lodging_params

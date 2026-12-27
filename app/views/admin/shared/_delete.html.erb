@@ -1,4 +1,4 @@
-<div data-controller="dialog" class="max-sm:mt-2.5 sm:mr-auto">
+<div data-controller="dialog" class="mr-auto">
   <button type="button" class="admin-danger-outline"
           aria-label="<%= record.name_in_database %>の<%= label %>を削除" aria-haspopup="dialog" data-action="dialog#open">削除</button>
   <dialog aria-labelledby="<%= dom_id(record, :delete_title) %>" aria-describedby="<%= dom_id(record, :delete_description) %>" data-dialog-target="dialog"
@@ -10,7 +10,7 @@
     </p>
     <div class="admin-actions mt-6">
       <button type="button" class="admin-secondary" data-action="dialog#close" autofocus>キャンセル</button>
-      <%= button_to "削除する", url, method: :delete, form: { data: { turbo_frame: local_assigns[:turbo_frame] } }, class: "admin-danger" %>
+      <%= button_to "削除する", url, method: :delete, class: "admin-danger" %>
     </div>
   </dialog>
 </div>

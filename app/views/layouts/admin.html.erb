@@ -20,7 +20,20 @@
       <%= render "admin/shared/navigation", mobile: true %>
     </dialog>
 
-    <main class="min-w-0"><%= yield %></main>
+    <main class="flex min-w-0 flex-1 flex-col">
+      <div class="@container flex-1 px-4 py-6 wrap-anywhere sm:px-6 lg:p-7">
+        <% if notice %>
+          <p role="status" data-turbo-temporary class="mb-4 rounded-lg bg-admin-tint p-4 text-admin-accent"><%= notice %></p>
+        <% end %>
+        <%= yield %>
+      </div>
+
+      <% if content_for?(:actions) %>
+        <footer class="@container sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-admin-line bg-admin-surface px-4 py-3 sm:gap-3 sm:px-6 lg:px-7">
+          <%= yield :actions %>
+        </footer>
+      <% end %>
+    </main>
   </div>
 <% end %>
 <%= render template: "layouts/application" %>

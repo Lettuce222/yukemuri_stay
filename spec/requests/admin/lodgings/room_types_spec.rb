@@ -17,7 +17,7 @@ RSpec.describe "管理画面の部屋タイプ管理", type: :request do
     get admin_lodging_room_types_path(lodging)
 
     expect(response).to have_http_status(:ok)
-    expect(response.parsed_body.css("#lodging_panel h4").map(&:text)).to eq(%w[和室 洋室])
+    expect(response.parsed_body.css("main ol li h3").map(&:text)).to eq(%w[和室 洋室])
   end
 
   it "フォームに別の宿のIDを指定してもURLの宿に登録する" do

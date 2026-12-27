@@ -1,4 +1,23 @@
 <% content_for :title, "#{@lodging.name} | 湯けむりステイ" %>
-<%= render "workspace" do %>
-  <%= render "detail", lodging: @lodging %>
+<%= render "header", lodging: @lodging %>
+<% if @lodging.image.attached? %>
+  <%= image_tag @lodging.image, alt: @lodging.name, class: "mb-4 max-h-80 rounded-xl" %>
+<% end %>
+<dl class="divide-y divide-admin-line text-sm leading-6">
+  <% [
+    ["宿タイプ", lodging_type_label(@lodging.lodging_type)],
+    ["住所", "#{@lodging.prefecture}#{@lodging.address}"],
+    ["電話番号", @lodging.phone_number],
+    ["説明文", @lodging.description]
+  ].each do |label, value| %>
+    <div class="grid grid-cols-[5rem_1fr] gap-2 py-3">
+      <dt class="text-admin-muted"><%= label %></dt>
+      <dd class="whitespace-pre-line"><%= value %></dd>
+    </div>
+  <% end %>
+</dl>
+
+<% content_for :actions do %>
+  <%= render "admin/shared/delete", record: @lodging, label: "宿", url: admin_lodging_path(@lodging) %>
+  <%= link_to "編集", edit_admin_lodging_path(@lodging), aria: { label: "基本情報を編集" }, class: "admin-primary" %>
 <% end %>

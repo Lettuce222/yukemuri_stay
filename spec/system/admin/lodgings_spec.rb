@@ -11,8 +11,9 @@ RSpec.describe "管理画面の宿管理", type: :system do
       expect(page).to have_link(lodging.name)
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
 
-      visit admin_lodging_path(lodging)
+      click_link lodging.name
       expect(page).to have_link("基本情報を編集")
+      expect(page).to have_no_field("宿名で検索")
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
 
       click_button "宿を削除"
@@ -38,31 +39,51 @@ RSpec.describe "管理画面の宿管理", type: :system do
     end
   end
 
-  it "宿を登録し、表示状態を絞り込んでも詳細を保ち、一覧から開き直せる" do
+  it "宿を登録すると詳細が表示され、宿一覧に戻って表示状態で絞り込める" do
     visit admin_lodgings_path
     click_link "＋ 登録（宿）", exact_text: "＋ 登録"
 
-    within "#lodging_panel" do
-      fill_in "宿名", with: "山の宿"
-      select "民宿", from: "宿タイプ"
-      select "長野県", from: "都道府県"
-      fill_in "住所（市区町村以降）", with: "松本市安曇"
-      fill_in "電話番号", with: "0263-00-0000"
-      fill_in "説明文", with: "山を望む部屋があります。"
-      click_button "登録"
-    end
+    fill_in "宿名", with: "山の宿"
+    select "民宿", from: "宿タイプ"
+    select "長野県", from: "都道府県", exact: true
+    fill_in "住所（市区町村以降）", with: "松本市安曇"
+    fill_in "電話番号", with: "0263-00-0000"
+    fill_in "説明文", with: "山を望む部屋があります。"
+    click_button "登録"
 
     expect(page).to have_text("宿を登録しました。")
+    expect(page).to have_text("山を望む部屋があります。")
+    click_link "← 宿一覧"
     click_link "表示中"
     expect(page).to have_text("条件に合う宿はありません。")
-    expect(page).to have_text("山を望む部屋があります。")
 
     click_link "非表示"
     expect(page).to have_link("山の宿")
-    click_link "詳細を閉じる"
     expect(page).to have_no_text("山を望む部屋があります。")
-    click_link "山の宿"
-    expect(page).to have_text("山を望む部屋があります。")
+  end
+
+  it "絞り込んだ宿一覧から詳細を開き、宿一覧に戻るとすべての宿が表示される" do
+    lodging = create(:lodging, name: "山の宿")
+    create(:lodging, name: "山の旅館")
+    create(:lodging, name: "海の宿")
+
+    visit admin_lodgings_path
+    fill_in "宿名で検索", with: "山"
+    click_button "検索"
+    expect(page).to have_no_link("海の宿")
+    click_link lodging.name
+
+    expect(page).to have_current_path(admin_lodging_path(lodging))
+    expect(page).to have_link("基本情報を編集")
+    expect(page).to have_link("宿一覧", exact: true)
+    expect(page).to have_no_link("山の旅館")
+
+    click_link "← 宿一覧"
+    expect(page).to have_current_path(admin_lodgings_path)
+    expect(page).to have_field("宿名で検索", with: "")
+    expect(page).to have_link(lodging.name)
+    expect(page).to have_link("山の旅館")
+    expect(page).to have_link("海の宿")
   end
 
   it "宿の画像は削除を取り消すことができ、変更を保存したときだけ削除される" do
