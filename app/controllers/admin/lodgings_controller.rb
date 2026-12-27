@@ -1,8 +1,8 @@
 class Admin::LodgingsController < Admin::BaseController
   before_action :set_lodging, only: %i[show edit update destroy]
+  before_action :set_filters, only: :index
 
   def index
-    set_filters
     @lodgings = Lodging.filtered_by(**@filters).with_attached_image.order(id: :desc)
   end
 
