@@ -17,7 +17,7 @@ module YukemuriStay
     config.load_defaults 8.1
     config.i18n.default_locale = :ja
 
-    config.autoload_lib(ignore: %w[assets tasks])
+    config.autoload_lib(ignore: %w[assets tasks rubocop])
 
     config.generators.system_tests = nil
   end

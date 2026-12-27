@@ -1,1 +1,17 @@
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+require:
+  - ./lib/rubocop/cop/yukemuri_stay/controller_set_before_action
+  - ./lib/rubocop/cop/yukemuri_stay/parent_resource_scope
+
+YukemuriStay/ControllerSetBeforeAction:
+  Enabled: true
+  Include:
+    - "app/controllers/**/*.rb"
+
+YukemuriStay/ParentResourceScope:
+  Enabled: true
+  Include:
+    - "app/controllers/**/*_controller.rb"
+  ParentResources:
+    Admin::Lodgings: lodging
