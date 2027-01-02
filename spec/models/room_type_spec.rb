@@ -1,6 +1,12 @@
 require "rails_helper"
 
 RSpec.describe RoomType, type: :model do
+  it "子ども1人1泊の税抜料金は基本料金の70%の1円未満を切り捨てる" do
+    room_type = build(:room_type, base_price: 12_005)
+
+    expect(room_type.child_price).to eq(8_403)
+  end
+
   it "定員1人、基本料金1円、表示順1で登録できる" do
     room_type = build(:room_type, capacity: 1, base_price: 1, display_order: 1)
 
