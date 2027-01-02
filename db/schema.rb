@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_125714) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_145911) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,6 +55,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_125714) do
     t.index ["prefecture", "lodging_type"], name: "index_lodgings_on_prefecture_and_lodging_type"
   end
 
+  create_table "reservations", force: :cascade do |t|
+    t.bigint "user_id"
+    t.bigint "room_type_id", null: false
+    t.date "check_in_date", null: false
+    t.integer "night_count", null: false
+    t.integer "adult_count", null: false
+    t.integer "child_count", default: 0, null: false
+    t.bigint "total_price", null: false, comment: "予約確定時の税込合計金額（円）"
+    t.string "status", default: "reserved", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_type_id"], name: "index_reservations_on_room_type_id"
+    t.index ["user_id"], name: "index_reservations_on_user_id"
+    t.check_constraint "adult_count > 0 OR child_count > 0"
+    t.check_constraint "adult_count >= 0"
+    t.check_constraint "child_count >= 0"
+    t.check_constraint "night_count >= 1 AND night_count <= 5"
+    t.check_constraint "status::text <> 'reserved'::text OR user_id IS NOT NULL"
+    t.check_constraint "status::text = ANY (ARRAY['reserved'::character varying, 'completed'::character varying, 'cancelled'::character varying]::text[])"
+    t.check_constraint "total_price >= 0"
+  end
+
   create_table "room_inventories", force: :cascade do |t|
     t.bigint "room_type_id", null: false
     t.date "stay_date", null: false
@@ -74,6 +96,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_125714) do
     t.integer "display_order", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "reservable", default: true, null: false
     t.index ["lodging_id", "display_order"], name: "index_room_types_on_lodging_id_and_display_order", unique: true
     t.index ["lodging_id", "name"], name: "index_room_types_on_lodging_id_and_name", unique: true
     t.check_constraint "base_price > 0"
@@ -92,6 +115,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_125714) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "reservations", "room_types"
+  add_foreign_key "reservations", "users"
   add_foreign_key "room_inventories", "room_types"
   add_foreign_key "room_types", "lodgings"
 end
