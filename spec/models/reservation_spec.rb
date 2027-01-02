@@ -161,6 +161,107 @@ RSpec.describe Reservation, type: :model do
     end
   end
 
+  describe "キャンセルと宿泊完了" do
+    let(:room_type) { create(:room_type, lodging: create(:lodging, visible: true)) }
+    let(:check_in_date) { Date.new(2027, 1, 10) }
+    let(:reservation) { create(:reservation, room_type:, check_in_date:, night_count: 2) }
+    let(:first) { create(:room_inventory, room_type:, stay_date: check_in_date, remaining_rooms: 0) }
+    let(:second) { create(:room_inventory, room_type:, stay_date: check_in_date + 1, remaining_rooms: 1) }
+
+    before do
+      travel_to Time.zone.local(2027, 1, 9, 12)
+      reservation
+      first
+      second
+    end
+
+    it "前日までにキャンセルすると全泊分の在庫が戻り、再送しても二重に戻らない" do
+      expect(reservation).to be_cancellable
+
+      reservation.cancel!
+      reservation.cancel!
+
+      expect(reservation.reload).to be_cancelled
+      expect(first.reload.remaining_rooms).to eq(1)
+      expect(second.reload.remaining_rooms).to eq(2)
+    end
+
+    it "チェックイン当日はユーザーによるキャンセルを受け付けない" do
+      travel_to check_in_date
+
+      expect(reservation).not_to be_cancellable
+      expect { reservation.cancel! }.to raise_error(Reservation::InvalidStatusError)
+      expect(reservation.reload).to be_reserved
+      expect(first.reload.remaining_rooms).to eq(0)
+    end
+
+    it "管理者は宿泊期間後にもキャンセルでき、過去の宿泊日も在庫が戻る" do
+      travel_to check_in_date + 3
+
+      reservation.cancel!(by_admin: true)
+
+      expect(reservation.reload).to be_cancelled
+      expect(first.reload.remaining_rooms).to eq(1)
+      expect(second.reload.remaining_rooms).to eq(2)
+    end
+
+    it "在庫レコードが一部欠けている場合はキャンセルを中止する" do
+      second.destroy!
+
+      expect { reservation.cancel! }.to raise_error(Reservation::MissingInventoryError)
+      expect(reservation.reload).to be_reserved
+      expect(first.reload.remaining_rooms).to eq(0)
+    end
+
+    it "2泊目の在庫返却に失敗したらステータスと1泊目の返却を元に戻す" do
+      allow(reservation).to receive(:locked_inventories).and_return([ first, second ])
+      allow(second).to receive(:update!).and_raise(ActiveRecord::RecordNotSaved)
+
+      expect { reservation.cancel! }.to raise_error(ActiveRecord::RecordNotSaved)
+      expect(reservation.reload).to be_reserved
+      expect(first.reload.remaining_rooms).to eq(0)
+    end
+
+    it "チェックアウト日前は宿泊済みにできない" do
+      travel_to check_in_date + 1
+
+      expect { reservation.complete! }.to raise_error(Reservation::InvalidStatusError)
+      expect(reservation.reload).to be_reserved
+    end
+
+    it "チェックアウト日は受付停止後でも宿泊済みにでき、在庫は変わらない" do
+      room_type.update!(reservable: false)
+      travel_to check_in_date + 2
+
+      reservation.complete!
+
+      expect(reservation.reload).to be_completed
+      expect(first.reload.remaining_rooms).to eq(0)
+      expect(second.reload.remaining_rooms).to eq(1)
+    end
+
+    it "宿泊済みの予約は管理者もキャンセルできない" do
+      travel_to check_in_date + 2
+      reservation.complete!
+
+      expect { reservation.cancel!(by_admin: true) }.to raise_error(Reservation::InvalidStatusError)
+      expect(first.reload.remaining_rooms).to eq(0)
+    end
+
+    it "キャンセル済みの予約は宿泊済みに変更できない" do
+      reservation.cancel!
+      travel_to check_in_date + 2
+
+      expect { reservation.complete! }.to raise_error(Reservation::InvalidStatusError)
+      expect(reservation.reload).to be_cancelled
+    end
+
+    it "enumの更新メソッドで在庫の返却を迂回できない" do
+      expect { reservation.cancelled! }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(reservation.reload).to be_reserved
+    end
+  end
+
   describe "同時実行" do
     self.use_transactional_tests = false
 
@@ -191,7 +292,9 @@ RSpec.describe Reservation, type: :model do
           2.times do
             pid = pids.pop
             Reservation.connection_pool.with_connection do |connection|
-              Thread.pass until connection.select_value("SELECT cardinality(pg_blocking_pids(#{pid})) > 0")
+              Reservation.uncached do
+                Thread.pass until connection.select_value("SELECT cardinality(pg_blocking_pids(#{pid})) > 0")
+              end
             end
           end
         end
@@ -213,6 +316,18 @@ RSpec.describe Reservation, type: :model do
       expect(results).to contain_exactly(:reserved, :sold_out)
       expect(room_type.reservations.count).to eq(1)
       expect(inventory.reload.remaining_rooms).to eq(0)
+    end
+
+    it "同じ予約を同時にキャンセルしても在庫は1室だけ戻る" do
+      reservation = build(:reservation, room_type:, user:).reserve!
+
+      results = run_concurrently(reservation) do
+        Reservation.find(reservation.id).cancel!
+      end
+
+      expect(results).to all(be_cancelled)
+      expect(reservation.reload).to be_cancelled
+      expect(inventory.reload.remaining_rooms).to eq(1)
     end
   end
 

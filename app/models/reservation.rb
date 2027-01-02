@@ -2,6 +2,7 @@ class Reservation < ApplicationRecord
   include Taxable
 
   class InsufficientInventoryError < StandardError; end
+  class MissingInventoryError < StandardError; end
   class InvalidStatusError < StandardError; end
 
   attr_readonly :room_type_id, :check_in_date, :night_count, :adult_count, :child_count, :total_price
@@ -15,6 +16,8 @@ class Reservation < ApplicationRecord
   validates :check_in_date, presence: true
   validates :night_count, numericality: { only_integer: true, in: 1..5 }
   validates :adult_count, :child_count, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
+  # enumの更新メソッドや通常の更新で在庫の返却と状態遷移の判定を迂回させない。
+  validate :prevent_direct_status_change, on: :update
 
   with_options on: :create do
     validates :user, presence: true
@@ -66,7 +69,49 @@ class Reservation < ApplicationRecord
     self
   end
 
+  def cancellable?(by_admin: false)
+    persisted? && reserved? && (by_admin || check_in_date > Date.current)
+  end
+
+  def cancel!(by_admin: false)
+    with_lock(requires_new: true) do
+      next if cancelled?
+      raise InvalidStatusError unless cancellable?(by_admin:)
+
+      inventories = locked_inventories
+      raise MissingInventoryError unless inventories.size == night_count
+
+      transition_to!(:cancelled)
+      inventories.each do |inventory|
+        inventory.update!(remaining_rooms: inventory.remaining_rooms + 1)
+      end
+    end
+    self
+  end
+
+  def completable?
+    persisted? && reserved? && check_out_date <= Date.current
+  end
+
+  def complete!
+    with_lock(requires_new: true) do
+      raise InvalidStatusError unless completable?
+
+      transition_to!(:completed)
+    end
+    self
+  end
+
   private
+    def prevent_direct_status_change
+      errors.add(:status, "は直接変更できません") if will_save_change_to_status?
+    end
+
+    def transition_to!(next_status)
+      self.status = next_status
+      save!(context: :transition)
+    end
+
     def locked_inventories
       room_type.room_inventories.where(stay_date: stay_dates).order(:stay_date).lock.to_a
     end
