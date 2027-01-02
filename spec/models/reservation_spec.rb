@@ -1,4 +1,5 @@
 require "rails_helper"
+require "timeout"
 
 RSpec.describe Reservation, type: :model do
   describe "宿泊日と泊数" do
@@ -85,6 +86,133 @@ RSpec.describe Reservation, type: :model do
       reservation.room_type.base_price = 1
 
       expect(reservation.calculate_total_price).to eq(0)
+    end
+  end
+
+  describe "予約確定" do
+    let(:room_type) { create(:room_type, lodging: create(:lodging, visible: true)) }
+    let(:reservation) { build(:reservation, room_type:, night_count: 2) }
+    let!(:first_night) { create(:room_inventory, room_type:, remaining_rooms: 2) }
+
+    it "対象の部屋タイプだけを宿泊日ごとに1室減らし、確定時の税込金額を保持する" do
+      second = create(:room_inventory, room_type:, stay_date: Date.tomorrow + 1)
+      checkout = create(:room_inventory, room_type:, stay_date: Date.tomorrow + 2)
+      other = create(:room_inventory)
+      reservation.total_price = 1
+      RoomType.find(room_type.id).update!(base_price: 10_000)
+
+      reservation.reserve!
+      room_type.reload.update!(base_price: 15_000)
+
+      expect(reservation.reload.total_price).to eq(22_000)
+      expect(first_night.reload.remaining_rooms).to eq(1)
+      expect(second.reload.remaining_rooms).to eq(0)
+      expect(checkout.reload.remaining_rooms).to eq(1)
+      expect(other.reload.remaining_rooms).to eq(1)
+    end
+
+    it "子どもだけの0円の予約でも1室確保する" do
+      room_type.update!(base_price: 1)
+      booking = build(:reservation, room_type:, adult_count: 0, child_count: 1)
+
+      booking.reserve!
+
+      expect(booking.reload.total_price).to eq(0)
+      expect(first_night.reload.remaining_rooms).to eq(1)
+    end
+
+    it "見積もり後に受付を停止した部屋タイプは予約できない" do
+      booking = build(:reservation, room_type:)
+      RoomType.find(room_type.id).update!(reservable: false)
+
+      expect { booking.reserve! }.to raise_error(ActiveRecord::RecordInvalid)
+      expect(first_night.reload.remaining_rooms).to eq(2)
+    end
+
+    it "1日でも満室なら予約は成立せず、ほかの日の在庫も減らない" do
+      create(:room_inventory, room_type:, stay_date: Date.tomorrow + 1, remaining_rooms: 0)
+
+      expect { reservation.reserve! }.to raise_error(Reservation::InsufficientInventoryError)
+      expect(room_type.reservations).to be_empty
+      expect(first_night.reload.remaining_rooms).to eq(2)
+    end
+
+    it "1日でも在庫が未登録なら予約できない" do
+      expect { reservation.reserve! }.to raise_error(Reservation::InsufficientInventoryError)
+      expect(first_night.reload.remaining_rooms).to eq(2)
+    end
+
+    it "2泊目の更新に失敗すると、予約と1泊目の減算も取り消す" do
+      second = create(:room_inventory, room_type:, stay_date: Date.tomorrow + 1)
+      allow(reservation).to receive(:locked_inventories).and_return([ first_night, second ])
+      allow(second).to receive(:update!).and_raise(ActiveRecord::RecordNotSaved)
+
+      expect { reservation.reserve! }.to raise_error(ActiveRecord::RecordNotSaved)
+      expect(room_type.reservations).to be_empty
+      expect(first_night.reload.remaining_rooms).to eq(2)
+    end
+
+    it "確定した予約を再度確定しても在庫は減らない" do
+      booking = build(:reservation, room_type:)
+      booking.reserve!
+
+      expect { booking.reserve! }.to raise_error(Reservation::InvalidStatusError)
+      expect(first_night.reload.remaining_rooms).to eq(1)
+    end
+  end
+
+  describe "同時実行" do
+    self.use_transactional_tests = false
+
+    let!(:user) { create(:user) }
+    let!(:room_type) { create(:room_type, lodging: create(:lodging, visible: true)) }
+    let!(:inventory) { create(:room_inventory, room_type:) }
+
+    after do
+      Reservation.where(room_type: room_type).delete_all
+      room_type.lodging.destroy!
+      user.destroy!
+    end
+
+    # 別接続の両方がロック待ちになってから解放し、処理の重なりを保証する。
+    def run_concurrently(record, &operation)
+      workers = []
+      pids = Queue.new
+      record.with_lock do
+        2.times do
+          workers << Thread.new do
+            Reservation.connection_pool.with_connection do |connection|
+              pids << connection.raw_connection.backend_pid
+              operation.call
+            end
+          end
+        end
+        Timeout.timeout(10) do
+          2.times do
+            pid = pids.pop
+            Reservation.connection_pool.with_connection do |connection|
+              Thread.pass until connection.select_value("SELECT cardinality(pg_blocking_pids(#{pid})) > 0")
+            end
+          end
+        end
+      end
+      workers.map(&:value)
+    ensure
+      workers.each(&:join)
+    end
+
+    it "残り1室に対する2件の予約は1件だけ成立する" do
+      results = run_concurrently(inventory) do
+        booking = Reservation.new(room_type_id: room_type.id, user_id: user.id, check_in_date: Date.tomorrow, night_count: 1, adult_count: 1)
+        booking.reserve!
+        :reserved
+      rescue Reservation::InsufficientInventoryError
+        :sold_out
+      end
+
+      expect(results).to contain_exactly(:reserved, :sold_out)
+      expect(room_type.reservations.count).to eq(1)
+      expect(inventory.reload.remaining_rooms).to eq(0)
     end
   end
 

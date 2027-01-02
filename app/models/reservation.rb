@@ -1,6 +1,11 @@
 class Reservation < ApplicationRecord
   include Taxable
 
+  class InsufficientInventoryError < StandardError; end
+  class InvalidStatusError < StandardError; end
+
+  attr_readonly :room_type_id, :check_in_date, :night_count, :adult_count, :child_count, :total_price
+
   # 退会後も宿泊済み・キャンセル済みの予約を残せるようにする。
   belongs_to :user, optional: true
   belongs_to :room_type
@@ -37,7 +42,35 @@ class Reservation < ApplicationRecord
     price_with_tax(nightly_price * night_count)
   end
 
+  def reserve!
+    raise InvalidStatusError unless new_record? && reserved?
+
+    transaction(requires_new: true) do
+      # 見積もり後の変更を反映し、確定まで料金・定員・受付状態を維持する。
+      if room_type_id
+        self.room_type = RoomType.joins(:lodging).eager_load(:lodging).lock("FOR SHARE").find(room_type_id)
+      end
+      validate!
+
+      inventories = locked_inventories
+      unless inventories.size == night_count && inventories.all? { |inventory| inventory.remaining_rooms.positive? }
+        raise InsufficientInventoryError
+      end
+
+      self.total_price = calculate_total_price
+      save!
+      inventories.each do |inventory|
+        inventory.update!(remaining_rooms: inventory.remaining_rooms - 1)
+      end
+    end
+    self
+  end
+
   private
+    def locked_inventories
+      room_type.room_inventories.where(stay_date: stay_dates).order(:stay_date).lock.to_a
+    end
+
     def validate_guest_count
       return if adult_count.nil? || child_count.nil?
 
