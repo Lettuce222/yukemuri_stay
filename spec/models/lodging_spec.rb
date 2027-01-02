@@ -1,6 +1,19 @@
 require "rails_helper"
 
 RSpec.describe Lodging, type: :model do
+  it "予約履歴のある宿は削除できず、ほかの部屋タイプと在庫も残る" do
+    lodging = create(:lodging, visible: true)
+    other = create(:room_type, lodging:)
+    inventory = create(:room_inventory, room_type: other)
+    booked = create(:room_type, lodging:)
+    reservation = create(:reservation, room_type: booked, status: :completed)
+
+    expect(lodging.destroy).to be(false)
+    expect(lodging.reload.room_types).to contain_exactly(other, booked)
+    expect(other.reload.room_inventories).to contain_exactly(inventory)
+    expect(reservation.reload.room_type).to eq(booked)
+  end
+
   it "宿名の部分一致では % と _ を文字として扱い、都道府県で絞り込める" do
     lodging = create(:lodging, name: "100%_温泉宿", prefecture: "長野県")
     create(:lodging, name: "100%_温泉宿", prefecture: "群馬県")

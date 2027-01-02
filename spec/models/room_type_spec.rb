@@ -1,6 +1,17 @@
 require "rails_helper"
 
 RSpec.describe RoomType, type: :model do
+  it "キャンセル済みの予約だけでも部屋タイプを削除できず、在庫と予約が残る" do
+    reservation = create(:reservation, status: :cancelled)
+    room_type = reservation.room_type
+    inventory = create(:room_inventory, room_type:)
+
+    expect(room_type.destroy).to be(false)
+    expect(room_type.errors[:base]).to be_present
+    expect(room_type.reload.room_inventories).to contain_exactly(inventory)
+    expect(room_type.reservations).to contain_exactly(reservation)
+  end
+
   it "子ども1人1泊の税抜料金は基本料金の70%の1円未満を切り捨てる" do
     room_type = build(:room_type, base_price: 12_005)
 

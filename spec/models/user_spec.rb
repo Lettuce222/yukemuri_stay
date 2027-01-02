@@ -1,6 +1,32 @@
 require "rails_helper"
 
 RSpec.describe User, type: :model do
+  describe "退会" do
+    it "予約済みの宿泊が1件でも残っていると退会できず、過去の予約者も変わらない" do
+      user = create(:user)
+      completed = create(:reservation, user:, status: :completed)
+      reserved = create(:reservation, user:)
+
+      expect(user.destroy).to be(false)
+      expect(user.errors[:base]).to be_present
+      expect(user.reload.reservations).to contain_exactly(completed, reserved)
+    end
+
+    it "宿泊済みとキャンセル済みだけなら退会でき、予約者を外して履歴を残す" do
+      user = create(:user)
+      completed = create(:reservation, user:, status: :completed)
+      cancelled = create(:reservation, user:, status: :cancelled)
+      other = create(:reservation)
+
+      user.destroy!
+
+      expect(User.exists?(user.id)).to be(false)
+      expect(completed.reload).to have_attributes(user_id: nil, status: "completed", total_price: 13_200)
+      expect(cancelled.reload).to have_attributes(user_id: nil, status: "cancelled")
+      expect(other.reload.user_id).not_to be_nil
+    end
+  end
+
   it "メールアドレスの前後の空白を除き、小文字で保存する" do
     user = create(:user, email: " Taro@Example.test ")
 
