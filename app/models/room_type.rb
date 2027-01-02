@@ -2,6 +2,7 @@ class RoomType < ApplicationRecord
   include HasImage
 
   belongs_to :lodging
+  has_many :reservations
   has_many :room_inventories, dependent: :delete_all
 
   MAX_INTEGER = 2**31 - 1 # PostgreSQLのinteger型の上限
